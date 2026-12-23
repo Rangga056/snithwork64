@@ -1,7 +1,11 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type FocusEvent, type ReactNode } from 'react';
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import type { HeroSlide } from '@/lib/types';
+import { PauseIcon, PlayIcon } from './icons';
+
+const AUTOPLAY_MS = 6000;
 
 function pad(value: number) {
   return String(value).padStart(2, '0');
@@ -15,10 +19,28 @@ export function HeroCarousel({
   children?: ReactNode;
 }) {
   const [index, setIndex] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const [focused, setFocused] = useState(false);
+  const reduced = usePrefersReducedMotion();
+
   const count = slides.length;
   const safeIndex = count > 0 ? Math.min(index, count - 1) : 0;
 
+  useEffect(() => {
+    if (count < 2 || !playing || focused || reduced) return;
+    const id = window.setInterval(() => {
+      setIndex((current) => (current + 1) % count);
+    }, AUTOPLAY_MS);
+    return () => window.clearInterval(id);
+  }, [count, playing, focused, reduced, safeIndex]);
+
   const goTo = (next: number) => setIndex(((next % count) + count) % count);
+
+  const onBlurCapture = (event: FocusEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      setFocused(false);
+    }
+  };
 
   const current = slides[safeIndex];
 
@@ -27,6 +49,8 @@ export function HeroCarousel({
       role="region"
       aria-roledescription="carousel"
       aria-label="Featured categories"
+      onFocusCapture={() => setFocused(true)}
+      onBlurCapture={onBlurCapture}
       className="relative isolate flex min-h-[600px] flex-col overflow-hidden sm:min-h-[680px] lg:min-h-[740px]"
     >
       {/* Full-bleed edge-to-edge slide layer */}
@@ -82,31 +106,42 @@ export function HeroCarousel({
               </span>
             </div>
 
-            <div
-              role="group"
-              aria-label="Choose slide"
-              className="flex w-full items-center sm:ml-auto sm:w-auto"
-            >
-              {slides.map((slide, slideIndex) => {
-                const active = slideIndex === safeIndex;
-                return (
-                  <button
-                    key={`dot-${slideIndex}`}
-                    type="button"
-                    onClick={() => goTo(slideIndex)}
-                    aria-label={`Show slide ${slideIndex + 1}: ${slide.caption}`}
-                    aria-current={active ? 'true' : undefined}
-                    className="flex h-11 w-11 items-center justify-center"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`block h-1.5 w-6 -skew-x-12 transition-colors duration-200 ${
-                        active ? 'bg-signal' : 'bg-white/25 hover:bg-white/50'
-                      }`}
-                    />
-                  </button>
-                );
-              })}
+            <div className="flex w-full items-center justify-between gap-2 sm:ml-auto sm:w-auto sm:justify-end">
+              <div role="group" aria-label="Choose slide" className="flex items-center">
+                {slides.map((slide, slideIndex) => {
+                  const active = slideIndex === safeIndex;
+                  return (
+                    <button
+                      key={`dot-${slideIndex}`}
+                      type="button"
+                      onClick={() => goTo(slideIndex)}
+                      aria-label={`Show slide ${slideIndex + 1}: ${slide.caption}`}
+                      aria-current={active ? 'true' : undefined}
+                      className="flex h-11 w-11 items-center justify-center"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`block h-1.5 w-6 -skew-x-12 transition-colors duration-200 ${
+                          active ? 'bg-signal' : 'bg-white/25 hover:bg-white/50'
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+
+              {!reduced && (
+                <button
+                  type="button"
+                  onClick={() => setPlaying((value) => !value)}
+                  aria-label={playing ? 'Pause slideshow' : 'Play slideshow'}
+                  aria-pressed={!playing}
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 px-2 text-xs font-semibold text-steel transition-colors hover:text-bone"
+                >
+                  {playing ? <PauseIcon width={15} height={15} /> : <PlayIcon width={15} height={15} />}
+                  <span className="hidden sm:inline">{playing ? 'Pause' : 'Play'}</span>
+                </button>
+              )}
             </div>
           </div>
         </div>

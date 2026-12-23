@@ -27,6 +27,8 @@ export const siteSettings = defineType({
     defineField({
       name: 'heroSlides',
       title: 'Hero carousel slides',
+      description:
+        'Drag to reorder. Slides autoplay every 6 seconds in order; the first slide shows on load. Use wide landscape photos (for example 2400x1350) and set the hotspot on the subject.',
       type: 'array',
       of: [
         defineArrayMember({
