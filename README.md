@@ -43,7 +43,7 @@ Product fields:
 
 Sample data: 12 placeholder products (3 per category), all `coming_soon`, no prices. Replace them via the CMS or edit the JSON by hand.
 
-IDR is the base price. The USD line (`≈ US$9.42 · rate 23 Dec 2026`) is computed at build time from `open.er-api.com` and disappears if the rate fetch fails or `currency.secondary` is `null` in `content/site.json`.
+IDR is the base price. The USD line (`≈ US$16.09 · rate 23 Dec 2026`) is computed at build time as IDR converted with the rate from `open.er-api.com`, multiplied by 2 as the owner-set USD price. It disappears if the rate fetch fails or `currency.secondary` is `null` in `content/site.json`.
 
 ## Sanity CMS
 
@@ -124,7 +124,7 @@ Open **Content → Site settings** (there is only one document).
 - **Hero headline**: the large hero line. Keep it short (about 3 to 6 words) so the line breaks stay balanced.
 - **Hero subheadline**: the supporting sentence under the headline.
 - **Hero carousel slides**: click **Add item**, upload the image, write **Alt text**, and add a short **Caption** (shown in the bottom bar with the slide counter). Drag items to reorder. At least one slide is required. Slides autoplay every 6 seconds in order (first slide shows on load), pause while a carousel control has keyboard focus, and have a Pause/Play control in the bar under the hero; they stop completely under `prefers-reduced-motion`. The carousel is full-bleed edge to edge; use wide landscape images (2400x1350 or larger). Set the image hotspot on the subject (often slightly right of center) so the focal point stays visible when the image is cropped on phones and ultrawide monitors. Keep important details away from the outer 15% top and bottom.
-- **Currency → Convert IDR prices to**: choose `US Dollar (USD)` to show an approximate USD line under IDR prices. Clear the field to show IDR only. The exchange rate is fetched at build time; if the fetch fails, only IDR is shown.
+- **Currency → Convert IDR prices to**: choose `US Dollar (USD)` to show an approximate USD line under IDR prices (IDR converted at the build-time rate, then multiplied by 2). Clear the field to show IDR only. The exchange rate is fetched at build time; if the fetch fails, only IDR is shown.
 - **Footer line**: the short sentence next to the logo in the footer.
 - Click **Publish** and wait for the rebuild.
 

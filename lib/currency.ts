@@ -12,8 +12,11 @@ export function formatIdr(amount: number): string {
     .replace(/\u00a0/g, ' ');
 }
 
+// Owner-set USD pricing: the converted IDR amount is multiplied by 2.
+export const USD_PRICE_MULTIPLIER = 2;
+
 export function usdValue(priceIdr: number, rate: UsdRate): number {
-  return priceIdr * rate.rate;
+  return priceIdr * rate.rate * USD_PRICE_MULTIPLIER;
 }
 
 export function formatUsdApprox(priceIdr: number, rate: UsdRate): string {

@@ -109,9 +109,9 @@ test('currency: IDR formatting, USD conversion, rate date', () => {
   assert.equal(formatIdr(149000), 'Rp 149.000');
   assert.equal(formatIdr(1250000), 'Rp 1.250.000');
   const rate = { rate: 0.00006, updatedAt: null };
-  assert.ok(Math.abs(usdValue(149000, rate) - 8.94) < 1e-9);
-  assert.equal(formatUsdApprox(149000, rate), '≈ US$8.94');
-  assert.equal(formatUsdApprox(1250000, rate), '≈ US$75.00');
+  assert.ok(Math.abs(usdValue(149000, rate) - 17.88) < 1e-9);
+  assert.equal(formatUsdApprox(149000, rate), '≈ US$17.88');
+  assert.equal(formatUsdApprox(1250000, rate), '≈ US$150.00');
   assert.equal(formatRateDate('Tue, 23 Dec 2026 00:00:01 +0000'), '23 Dec 2026');
   assert.equal(formatRateDate('nonsense'), null);
   assert.equal(formatRateDate(null), null);
