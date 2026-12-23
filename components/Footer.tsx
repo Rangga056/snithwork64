@@ -1,4 +1,5 @@
 import type { SiteSettings } from '@/lib/types';
+import { waHref } from '@/lib/whatsapp';
 import { BrandLogo } from './BrandLogo';
 
 export function Footer({ site }: { site: SiteSettings }) {
@@ -7,7 +8,7 @@ export function Footer({ site }: { site: SiteSettings }) {
     { label: 'Instagram', href: site.contact.instagram },
     { label: 'TikTok', href: site.contact.tiktok },
     { label: 'Shopee', href: site.contact.shopee },
-    { label: 'WhatsApp', href: site.contact.whatsapp },
+    { label: 'WhatsApp', href: waHref(site.contact.whatsappNumber) },
   ];
 
   return (

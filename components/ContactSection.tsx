@@ -1,18 +1,29 @@
 import type { SiteSettings } from '@/lib/types';
-import { waLink } from '@/lib/whatsapp';
+import { waHref, waLink } from '@/lib/whatsapp';
 import { Reveal } from './Reveal';
 
 const CONTACT_MESSAGE =
   "Hi snithwork64! I'd like to ask about availability, pricing, and an order.";
 
+function profileHandle(url: string, fallback: string): string {
+  try {
+    const part = new URL(url).pathname.split('/').filter(Boolean).pop() ?? '';
+    if (!part || part === 'share') return fallback;
+    return part.startsWith('@') ? part : `@${part}`;
+  } catch {
+    return fallback;
+  }
+}
+
 export function ContactSection({ site }: { site: SiteSettings }) {
-  const waHref = waLink(CONTACT_MESSAGE);
+  const whatsapp = site.contact.whatsappNumber;
+  const waHrefWithMessage = waLink(CONTACT_MESSAGE, whatsapp);
 
   const channels = [
     {
       label: 'WhatsApp',
-      handle: '+62 858-7869-8151',
-      href: site.contact.whatsapp,
+      handle: `+${whatsapp}`,
+      href: waHref(whatsapp),
       note: 'Chat and orders',
     },
     {
@@ -23,13 +34,13 @@ export function ContactSection({ site }: { site: SiteSettings }) {
     },
     {
       label: 'Instagram',
-      handle: '@snithwork',
+      handle: profileHandle(site.contact.instagram, 'Visit the Instagram profile'),
       href: site.contact.instagram,
       note: 'Follow',
     },
     {
       label: 'TikTok',
-      handle: '@voghx1',
+      handle: profileHandle(site.contact.tiktok, 'Visit the TikTok profile'),
       href: site.contact.tiktok,
       note: 'Follow',
     },
@@ -68,7 +79,7 @@ export function ContactSection({ site }: { site: SiteSettings }) {
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <a
-              href={waHref}
+              href={waHrefWithMessage}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-signal"

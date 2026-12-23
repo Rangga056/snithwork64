@@ -13,9 +13,14 @@
     { "src": "/hero/slide-2.svg", "alt": "Hero image 2 placeholder", "caption": "Figures", "width": 1600, "height": 1000 },
     { "src": "/hero/slide-3.svg", "alt": "Hero image 3 placeholder", "caption": "Decals", "width": 1600, "height": 1000 }
   ],
+  "theme": {
+    "primary": "#0B0C0E",
+    "secondary": "#121417",
+    "accent": "#FFB000"
+  },
   "currency": { "base": "IDR", "secondary": "USD" },
   "contact": {
-    "whatsapp": "https://wa.me/6285878698151",
+    "whatsappNumber": "6285878698151",
     "facebook": "https://www.facebook.com/share/1FERfSNG6b/?mibextid=wwXIfr",
     "instagram": "https://www.instagram.com/snithwork/",
     "tiktok": "https://www.tiktok.com/@voghx1",

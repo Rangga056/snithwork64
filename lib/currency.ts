@@ -3,13 +3,12 @@ import type { UsdRate } from './types.ts';
 const RATE_URL = 'https://open.er-api.com/v6/latest/IDR';
 
 export function formatIdr(amount: number): string {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
+  const value = new Intl.NumberFormat('id-ID', {
     maximumFractionDigits: 0,
   })
     .format(amount)
     .replace(/\u00a0/g, ' ');
+  return `IDR ${value}`;
 }
 
 // Owner-set USD pricing: the converted IDR amount is multiplied by 2.

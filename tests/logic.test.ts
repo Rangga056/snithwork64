@@ -4,9 +4,18 @@ import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import type { Product } from '../lib/types.ts';
 import { getSimilar, getRecommended } from '../lib/recommend.ts';
-import { WHATSAPP_NUMBER, waLink, productMessage, askMessage } from '../lib/whatsapp.ts';
+import { WHATSAPP_NUMBER, normalizeWhatsAppNumber, waHref, waLink, productMessage, askMessage } from '../lib/whatsapp.ts';
 import { formatIdr, usdValue, formatUsdApprox, formatRateDate } from '../lib/currency.ts';
 import { validateProduct, validateSite } from '../lib/validate.ts';
+import { DEFAULT_THEME, themeStyle } from '../lib/theme.ts';
+import {
+  catalogQueryString,
+  filterProducts,
+  getCatalogPage,
+  getPageItems,
+  parseCatalogQuery,
+  sortProducts,
+} from '../lib/catalog.ts';
 
 function product(overrides: Partial<Product> & Pick<Product, 'slug' | 'name' | 'category'>): Product {
   return {
@@ -65,7 +74,12 @@ test('getRecommended: prioritizes flagged, fills from other categories, excludes
 
 test('whatsapp: link encoding round-trips spaces and special chars', () => {
   assert.equal(WHATSAPP_NUMBER, '6285878698151');
-  const text = "Hi snithwork64! I'd like Part 01 (Rp 149.000) & more? #1";
+  assert.equal(normalizeWhatsAppNumber('+62 812-3456-7890'), '6281234567890');
+  assert.equal(normalizeWhatsAppNumber('0812 3456 7890'), '6281234567890');
+  assert.equal(normalizeWhatsAppNumber('abc'), null);
+  assert.equal(waHref('628111111111'), 'https://wa.me/628111111111');
+  assert.ok(waLink('Hi', '628111111111').startsWith('https://wa.me/628111111111?text='));
+  const text = "Hi snithwork64! I'd like Part 01 (IDR 149.000) & more? #1";
   const link = waLink(text);
   assert.ok(link.startsWith('https://wa.me/6285878698151?text='));
   const encoded = link.split('?text=')[1];
@@ -79,11 +93,11 @@ test('whatsapp: status message branches and custom waMessage', () => {
 
   assert.equal(
     productMessage({ ...base, status: 'ready' }, url),
-    `Hi snithwork64! I'd like to order Part 01 (Rp 149.000). Link: ${url}`,
+    `Hi snithwork64! I'd like to order Part 01 (IDR 149.000). Link: ${url}`,
   );
   assert.equal(
     productMessage({ ...base, status: 'preorder' }, url),
-    `Hi snithwork64! I'd like to order Part 01 (Rp 149.000). Link: ${url}`,
+    `Hi snithwork64! I'd like to order Part 01 (IDR 149.000). Link: ${url}`,
   );
   assert.equal(
     productMessage({ name: 'Part 01', priceIdr: null, status: 'coming_soon', waMessage: null }, url),
@@ -106,8 +120,8 @@ test('whatsapp: status message branches and custom waMessage', () => {
 });
 
 test('currency: IDR formatting, USD conversion, rate date', () => {
-  assert.equal(formatIdr(149000), 'Rp 149.000');
-  assert.equal(formatIdr(1250000), 'Rp 1.250.000');
+  assert.equal(formatIdr(149000), 'IDR 149.000');
+  assert.equal(formatIdr(1250000), 'IDR 1.250.000');
   const rate = { rate: 0.00006, updatedAt: null };
   assert.ok(Math.abs(usdValue(149000, rate) - 17.88) < 1e-9);
   assert.equal(formatUsdApprox(149000, rate), '≈ US$17.88');
@@ -183,5 +197,92 @@ test('local content files pass validation', () => {
   assert.throws(() => validateSite({ ...site, heroSlides: [] }, 'content/site.json'), /heroSlides/);
   assert.throws(() => validateSite({ ...site, marqueeTexts: [] }, 'content/site.json'), /marqueeTexts/);
   assert.throws(() => validateSite({ ...site, currency: { base: 'USD', secondary: null } }, 'content/site.json'), /currency/);
-  assert.throws(() => validateSite({ ...site, contact: { ...site.contact, whatsapp: '' } }, 'content/site.json'), /contact/);
+  assert.throws(() => validateSite({ ...site, contact: { ...site.contact, whatsappNumber: '' } }, 'content/site.json'), /contact/);
+  assert.equal(validateSite({ ...site, contact: { ...site.contact, whatsappNumber: '+62 858-7869-8151' } }, 'test').contact.whatsappNumber, '6285878698151');
+  assert.equal(validateSite({ ...site, contact: { ...site.contact, whatsappNumber: '0858 7869 8151' } }, 'test').contact.whatsappNumber, '6285878698151');
+
+  assert.equal(validateSite(site, 'content/site.json').theme.accent, '#FFB000');
+  const noTheme = { ...site };
+  delete noTheme.theme;
+  assert.equal(validateSite(noTheme, 'test').theme.accent, DEFAULT_THEME.accent);
+  assert.throws(
+    () => validateSite({ ...site, theme: { ...site.theme, accent: 'orange' } }, 'test'),
+    /theme\.accent/,
+  );
+});
+
+test('theme: 3-color palette derives CSS variables and contrast text', () => {
+  const style = themeStyle({ primary: '#0A1220', secondary: '#101820', accent: '#123456' });
+  assert.equal(style['--carbon'], '#0A1220');
+  assert.equal(style['--carbon-2'], '#101820');
+  assert.equal(style['--signal'], '#123456');
+  assert.equal(style['--bone'], '#F4F1EA');
+  assert.match(style['--signal-bright'], /^#[0-9A-F]{6}$/);
+  assert.notEqual(style['--signal-bright'], '#123456');
+  assert.match(style['--steel'], /^#[0-9A-F]{6}$/);
+  assert.match(style['--carbon-3'], /^#[0-9A-F]{6}$/);
+
+  const light = themeStyle({ ...DEFAULT_THEME, primary: '#F5F5F0' });
+  assert.equal(light['--bone'], '#0B0C0E');
+});
+
+test('catalog: filter, sort, paginate, and URL params', () => {
+  const items = [
+    product({ slug: 'a', name: 'Part 10', category: 'part', priceIdr: null, createdAt: '2026-01-01T00:00:00Z' }),
+    product({ slug: 'b', name: 'Part 2', category: 'part', priceIdr: 200000, createdAt: '2026-03-01T00:00:00Z' }),
+    product({ slug: 'c', name: 'Decal 1', category: 'decal', priceIdr: 100000, createdAt: '2026-02-01T00:00:00Z' }),
+  ];
+
+  assert.deepEqual(filterProducts(items, 'part').map((p) => p.slug), ['a', 'b']);
+  assert.deepEqual(sortProducts(items, 'name-asc').map((p) => p.name), ['Decal 1', 'Part 2', 'Part 10']);
+  assert.deepEqual(sortProducts(items, 'newest').map((p) => p.slug), ['b', 'c', 'a']);
+  assert.deepEqual(sortProducts(items, 'price-asc').map((p) => p.slug), ['c', 'b', 'a']);
+  assert.deepEqual(sortProducts(items, 'price-desc').map((p) => p.slug), ['b', 'c', 'a']);
+
+  const many = Array.from({ length: 10 }, (_, index) =>
+    product({
+      slug: `p-${index + 1}`,
+      name: `Item ${String(index + 1).padStart(2, '0')}`,
+      category: 'part',
+    }),
+  );
+  const first = getCatalogPage(many, { category: 'all', status: 'all', minPrice: null, maxPrice: null, sort: 'name-asc', page: 1 }, 4);
+  assert.equal(first.totalPages, 3);
+  assert.equal(first.totalItems, 10);
+  assert.deepEqual(first.items.map((p) => p.slug), ['p-1', 'p-2', 'p-3', 'p-4']);
+  assert.equal(first.startIndex, 0);
+  assert.equal(first.endIndex, 4);
+
+  const clamped = getCatalogPage(many, { category: 'all', status: 'all', minPrice: null, maxPrice: null, sort: 'name-asc', page: 99 }, 4);
+  assert.equal(clamped.page, 3);
+  assert.deepEqual(clamped.items.map((p) => p.slug), ['p-9', 'p-10']);
+
+  const empty = getCatalogPage([], { category: 'all', status: 'all', minPrice: null, maxPrice: null, sort: 'newest', page: 3 }, 4);
+  assert.deepEqual(empty, { items: [], page: 1, totalPages: 1, totalItems: 0, startIndex: 0, endIndex: 0 });
+
+  assert.deepEqual(parseCatalogQuery('?category=figure&sort=price-desc&page=3'), {
+    category: 'figure',
+    status: 'all',
+    minPrice: null,
+    maxPrice: null,
+    sort: 'price-desc',
+    page: 3,
+  });
+  assert.deepEqual(parseCatalogQuery('?category=nope&sort=x&page=-2'), {
+    category: 'all',
+    status: 'all',
+    minPrice: null,
+    maxPrice: null,
+    sort: 'newest',
+    page: 1,
+  });
+  assert.equal(catalogQueryString({ category: 'all', status: 'all', minPrice: null, maxPrice: null, sort: 'newest', page: 1 }), '');
+  assert.equal(
+    catalogQueryString({ category: 'part', status: 'all', minPrice: null, maxPrice: null, sort: 'price-asc', page: 2 }),
+    'category=part&sort=price-asc&page=2',
+  );
+
+  assert.deepEqual(getPageItems(1, 5), [1, 2, 3, 4, 5]);
+  assert.deepEqual(getPageItems(5, 12), [1, 'ellipsis', 4, 5, 6, 'ellipsis', 12]);
+  assert.deepEqual(getPageItems(1, 8), [1, 2, 'ellipsis', 8]);
 });

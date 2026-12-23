@@ -1,8 +1,10 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { HeroSlide, Product, SiteSettings } from './types.ts';
+import type { HeroSlide, Product, SiteSettings, ThemePalette } from './types.ts';
 import { CATEGORY_SLUGS } from './types.ts';
 import { validateProduct, validateSite } from './validate.ts';
+import { THEME_KEYS, isHexColor } from './theme.ts';
+import { normalizeWhatsAppNumber } from './whatsapp.ts';
 import { sanityEnv } from '@/sanity/env';
 import { sanityClient } from '@/sanity/lib/client';
 import { SITE_SETTINGS_QUERY, PRODUCTS_QUERY } from '@/sanity/queries';
@@ -94,6 +96,26 @@ function mergeSanitySite(local: SiteSettings, raw: unknown): SiteSettings {
     merged.heroSlides = normalizeSlides(doc.heroSlides);
   }
   if (nonEmpty(doc.footerText)) merged.footerText = doc.footerText.trim();
+  if (typeof doc.theme === 'object' && doc.theme !== null) {
+    const rawTheme = doc.theme as Record<string, unknown>;
+    const theme: ThemePalette = { ...local.theme };
+    for (const key of THEME_KEYS) {
+      const value = rawTheme[key];
+      if (isHexColor(value)) theme[key] = value.trim().toUpperCase();
+    }
+    merged.theme = theme;
+  }
+  if (typeof doc.contact === 'object' && doc.contact !== null) {
+    const rawContact = doc.contact as Record<string, unknown>;
+    const contact = { ...local.contact };
+    const number = normalizeWhatsAppNumber(rawContact.whatsappNumber);
+    if (number) contact.whatsappNumber = number;
+    for (const key of ['facebook', 'instagram', 'tiktok', 'shopee'] as const) {
+      const value = rawContact[key];
+      if (typeof value === 'string' && /^https?:\/\//.test(value.trim())) contact[key] = value.trim();
+    }
+    merged.contact = contact;
+  }
   if ('currencySecondary' in doc) {
     merged.currency = {
       base: 'IDR',

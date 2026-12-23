@@ -5,8 +5,25 @@ export const WHATSAPP_NUMBER = '6285878698151';
 
 type WaProduct = Pick<Product, 'name' | 'priceIdr' | 'status' | 'waMessage'>;
 
-export function waLink(text: string): string {
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+/** Digits with country code; accepts +, spaces, dashes and converts a leading 0 to 62. */
+export function normalizeWhatsAppNumber(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  let digits = value.replace(/\D/g, '');
+  if (digits.startsWith('0')) digits = `62${digits.slice(1)}`;
+  if (digits.length < 8 || digits.length > 15) return null;
+  return digits;
+}
+
+function resolveNumber(phone?: string): string {
+  return normalizeWhatsAppNumber(phone) ?? WHATSAPP_NUMBER;
+}
+
+export function waHref(phone?: string): string {
+  return `https://wa.me/${resolveNumber(phone)}`;
+}
+
+export function waLink(text: string, phone?: string): string {
+  return `${waHref(phone)}?text=${encodeURIComponent(text)}`;
 }
 
 export function productMessage(product: WaProduct, productUrl: string): string {

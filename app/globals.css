@@ -36,17 +36,18 @@
 }
 
 @theme inline {
-  --color-carbon: #0b0c0e;
-  --color-carbon-2: #121417;
-  --color-carbon-3: #1a1d21;
-  --color-bone: #f4f1ea;
-  --color-steel: #b9b6ae;
-  --color-signal: #ffb000;
-  --color-signal-bright: #ffc233;
+  --color-carbon: var(--carbon);
+  --color-carbon-2: var(--carbon-2);
+  --color-carbon-3: var(--carbon-3);
+  --color-bone: var(--bone);
+  --color-steel: var(--steel);
+  --color-signal: var(--signal);
+  --color-signal-bright: var(--signal-bright);
   --font-display: var(--font-barlow-condensed), "Arial Narrow", "Helvetica Neue", sans-serif;
   --font-body: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Defaults; app/layout.tsx overrides these on <html> from the Sanity palette. */
 :root {
   color-scheme: dark;
   --carbon: #0b0c0e;
@@ -55,7 +56,7 @@
   --bone: #f4f1ea;
   --steel: #b9b6ae;
   --signal: #ffb000;
-  --signal-bright: #ffc233;
+  --signal-bright: #ffbd29;
 }
 
 html {
@@ -151,14 +152,14 @@ button:disabled,
 }
 
 .btn.btn-line {
-  background-color: rgba(11, 12, 14, 0.35);
-  border: 1px solid rgba(244, 241, 234, 0.32);
+  background-color: color-mix(in srgb, var(--carbon) 35%, transparent);
+  border: 1px solid color-mix(in srgb, var(--bone) 32%, transparent);
   color: var(--bone);
 }
 
 .btn.btn-line:hover {
   border-color: var(--bone);
-  background-color: rgba(244, 241, 234, 0.08);
+  background-color: color-mix(in srgb, var(--bone) 8%, transparent);
 }
 
 .btn.btn-line:active {
@@ -172,8 +173,8 @@ button:disabled,
   width: 2.75rem;
   height: 2.75rem;
   border-radius: 0;
-  border: 1px solid rgba(244, 241, 234, 0.22);
-  background-color: rgba(11, 12, 14, 0.55);
+  border: 1px solid color-mix(in srgb, var(--bone) 22%, transparent);
+  background-color: color-mix(in srgb, var(--carbon) 55%, transparent);
   color: var(--bone);
   transition:
     border-color 160ms ease,
@@ -350,6 +351,17 @@ button:disabled,
   animation-delay: calc(var(--reveal-delay, 0) * 70ms);
 }
 
+/* Small screens always center the hero photo; from sm up the CMS hotspot applies. */
+.hero-focal {
+  object-position: 50% 50%;
+}
+
+@media (min-width: 640px) {
+  .hero-focal {
+    object-position: var(--focal-x, 50%) var(--focal-y, 50%);
+  }
+}
+
 .hero-slide {
   opacity: 0;
   transform: scale(1.035);
@@ -395,12 +407,44 @@ button:disabled,
   left: var(--x);
   width: var(--s);
   height: var(--s);
-  border-radius: 9999px;
-  background-color: #f4f1ea;
   opacity: 0;
   animation: snow-fall var(--d) linear infinite;
   animation-delay: calc(var(--delay) * -1s);
   will-change: transform, opacity;
+}
+
+.snowflake-core {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  background-color: #f4f1ea;
+  animation: snow-sway var(--sway-d) ease-in-out infinite alternate;
+  animation-delay: calc(var(--sway-delay) * -1s);
+  will-change: transform;
+}
+
+.snowflake[data-shape="star"] .snowflake-core {
+  border-radius: 0;
+  clip-path: polygon(
+    50% 0%,
+    61% 39%,
+    100% 50%,
+    61% 61%,
+    50% 100%,
+    39% 61%,
+    0% 50%,
+    39% 39%
+  );
+}
+
+.snowflake[data-shape="diamond"] .snowflake-core {
+  border-radius: 0;
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+}
+
+.snowflake[data-depth="near"] .snowflake-core {
+  filter: blur(1.6px);
 }
 
 @keyframes snow-fall {
@@ -411,12 +455,21 @@ button:disabled,
   8% {
     opacity: var(--o);
   }
-  92% {
+  90% {
     opacity: var(--o);
   }
   100% {
     transform: translate3d(var(--drift), 116vh, 0);
     opacity: 0;
+  }
+}
+
+@keyframes snow-sway {
+  from {
+    transform: translate3d(calc(var(--sway) * -1), 0, 0) rotate(-18deg);
+  }
+  to {
+    transform: translate3d(var(--sway), 0, 0) rotate(22deg);
   }
 }
 

@@ -1,6 +1,8 @@
 export const PRODUCTS_QUERY = `*[_type == "product" && defined(slug.current)] | order(name asc) {
   _id,
   name,
+  "createdAt": _createdAt,
+  "updatedAt": _updatedAt,
   "slug": slug.current,
   priceIdr,
   category,
@@ -28,5 +30,7 @@ export const SITE_SETTINGS_QUERY = `*[_type == "siteSettings"][0]{
     "hotspot": image.hotspot{ x, y }
   },
   "currencySecondary": currency.secondary,
+  "contact": contact{ whatsappNumber, facebook, instagram, tiktok, shopee },
+  "theme": theme{ primary, secondary, accent },
   footerText
 }`;

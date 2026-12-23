@@ -4,7 +4,10 @@ import { HeadlineReveal } from './HeadlineReveal';
 import { HeroCarousel } from './HeroCarousel';
 
 export function Hero({ site }: { site: SiteSettings }) {
-  const waHref = waLink("Hi snithwork64! I'd like to ask about your products.");
+  const waHref = waLink(
+    "Hi snithwork64! I'd like to ask about your products.",
+    site.contact.whatsappNumber,
+  );
 
   return (
     <HeroCarousel slides={site.heroSlides}>

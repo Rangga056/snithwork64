@@ -62,7 +62,7 @@ export function Navbar({ site }: { site: SiteSettings }) {
     };
   }, [open]);
 
-  const waHref = waLink(GENERAL_MESSAGE);
+  const waHref = waLink(GENERAL_MESSAGE, site.contact.whatsappNumber);
 
   return (
     <header

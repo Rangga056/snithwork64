@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type FocusEvent, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type FocusEvent, type ReactNode } from 'react';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import type { HeroSlide } from '@/lib/types';
 import { PauseIcon, PlayIcon } from './icons';
@@ -71,10 +71,13 @@ export function HeroCarousel({
               loading={slideIndex === 0 ? 'eager' : 'lazy'}
               fetchPriority={slideIndex === 0 ? 'high' : 'low'}
               decoding="async"
-              className="h-full w-full object-cover object-[78%_center] sm:object-center"
+              className="hero-focal h-full w-full object-cover object-center"
               style={
                 slide.focalPoint
-                  ? { objectPosition: `${slide.focalPoint.x * 100}% ${slide.focalPoint.y * 100}%` }
+                  ? ({
+                      '--focal-x': `${(slide.focalPoint.x * 100).toFixed(1)}%`,
+                      '--focal-y': `${(slide.focalPoint.y * 100).toFixed(1)}%`,
+                    } as CSSProperties)
                   : undefined
               }
             />

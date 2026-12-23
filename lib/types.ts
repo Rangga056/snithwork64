@@ -28,6 +28,10 @@ export interface Product {
   description: string[];
   recommended: boolean;
   waMessage: string | null;
+  /** ISO timestamp; Sanity maps this from the document's _createdAt. */
+  createdAt?: string | null;
+  /** ISO timestamp of the last Sanity edit; mapped from _updatedAt. */
+  updatedAt?: string | null;
 }
 
 export interface HeroSlide {
@@ -45,6 +49,12 @@ export interface NavItem {
   href: string;
 }
 
+export interface ThemePalette {
+  primary: string;
+  secondary: string;
+  accent: string;
+}
+
 export interface SiteSettings {
   brandName: string;
   tagline: string;
@@ -53,12 +63,13 @@ export interface SiteSettings {
   heroHeadline: string;
   heroSubheadline: string;
   heroSlides: HeroSlide[];
+  theme: ThemePalette;
   currency: {
     base: 'IDR';
     secondary: 'USD' | null;
   };
   contact: {
-    whatsapp: string;
+    whatsappNumber: string;
     facebook: string;
     instagram: string;
     tiktok: string;

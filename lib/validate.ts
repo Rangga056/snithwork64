@@ -1,6 +1,8 @@
-import type { HeroSlide, NavItem, Product, ProductImage, ProductStatus, SiteSettings } from './types.ts';
+import type { HeroSlide, NavItem, Product, ProductImage, ProductStatus, SiteSettings, ThemePalette } from './types.ts';
 import { PRODUCT_STATUSES } from './types.ts';
 import { isCategorySlug } from './categories.ts';
+import { DEFAULT_THEME, THEME_KEYS, isHexColor } from './theme.ts';
+import { normalizeWhatsAppNumber } from './whatsapp.ts';
 
 type Dict = Record<string, unknown>;
 
@@ -102,6 +104,22 @@ export function validateProduct(raw: unknown, source: string): Product {
     scale = trimmed.length > 0 ? trimmed : null;
   }
 
+  let createdAt: string | null = null;
+  if (raw.createdAt !== undefined && raw.createdAt !== null) {
+    if (typeof raw.createdAt !== 'string' || Number.isNaN(Date.parse(raw.createdAt))) {
+      fail('product', source, 'createdAt must be an ISO date string or null');
+    }
+    createdAt = raw.createdAt;
+  }
+
+  let updatedAt: string | null = null;
+  if (raw.updatedAt !== undefined && raw.updatedAt !== null) {
+    if (typeof raw.updatedAt !== 'string' || Number.isNaN(Date.parse(raw.updatedAt))) {
+      fail('product', source, 'updatedAt must be an ISO date string or null');
+    }
+    updatedAt = raw.updatedAt;
+  }
+
   return {
     slug,
     name,
@@ -113,6 +131,8 @@ export function validateProduct(raw: unknown, source: string): Product {
     description,
     recommended,
     waMessage,
+    ...(createdAt ? { createdAt } : {}),
+    ...(updatedAt ? { updatedAt } : {}),
   };
 }
 
@@ -186,8 +206,18 @@ export function validateSite(raw: unknown, source: string): SiteSettings {
   }
 
   if (!isObject(raw.contact)) fail('site', source, 'contact must be an object');
-  const contactFields = ['whatsapp', 'facebook', 'instagram', 'tiktok', 'shopee'] as const;
-  const contact = {} as SiteSettings['contact'];
+  const whatsappNumber = normalizeWhatsAppNumber(raw.contact.whatsappNumber);
+  if (!whatsappNumber) {
+    fail('site', source, 'contact.whatsappNumber must be 8-15 digits, optionally with +, spaces or dashes');
+  }
+  const contact: SiteSettings['contact'] = {
+    whatsappNumber,
+    facebook: '',
+    instagram: '',
+    tiktok: '',
+    shopee: '',
+  };
+  const contactFields = ['facebook', 'instagram', 'tiktok', 'shopee'] as const;
   for (const key of contactFields) {
     const url = nonEmptyString(raw.contact[key], 'site', source, `contact.${key}`);
     if (!/^https?:\/\//.test(url)) fail('site', source, `contact.${key} must be an http(s) URL`);
@@ -195,6 +225,18 @@ export function validateSite(raw: unknown, source: string): SiteSettings {
   }
 
   if (typeof raw.footerText !== 'string') fail('site', source, 'footerText must be a string');
+
+  const theme: ThemePalette = { ...DEFAULT_THEME };
+  if (raw.theme !== undefined && raw.theme !== null) {
+    if (!isObject(raw.theme)) fail('site', source, 'theme must be an object');
+    for (const key of THEME_KEYS) {
+      const value = raw.theme[key];
+      if (!isHexColor(value)) {
+        fail('site', source, `theme.${key} must be a 6-digit hex color like #FFB000`);
+      }
+      theme[key] = value.trim().toUpperCase();
+    }
+  }
 
   return {
     brandName,
@@ -204,6 +246,7 @@ export function validateSite(raw: unknown, source: string): SiteSettings {
     heroHeadline,
     heroSubheadline,
     heroSlides,
+    theme,
     currency: { base: 'IDR', secondary: secondary === 'USD' ? 'USD' : null },
     contact,
     footerText: raw.footerText,

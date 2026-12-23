@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { ContactSection } from '@/components/ContactSection';
 import { Footer } from '@/components/Footer';
 import { Hero } from '@/components/Hero';
@@ -9,11 +10,86 @@ import { Reveal } from '@/components/Reveal';
 import { Snowfall } from '@/components/Snowfall';
 import { getProducts, getSiteSettings } from '@/lib/content';
 
+const siteDescription =
+  'Browse 1:64 scale parts, accessories, decals, and figures from snithwork64. Open any product for details and order directly through WhatsApp.';
+
+export const metadata: Metadata = {
+  title: { absolute: 'snithwork64 | 1:64 Parts, Accessories, Decals & Figures' },
+  description: siteDescription,
+  alternates: { canonical: '/' },
+  robots: { index: true, follow: true },
+  openGraph: {
+    type: 'website',
+    url: '/',
+    siteName: 'snithwork64',
+    locale: 'en_US',
+    title: 'snithwork64 | 1:64 Parts, Accessories, Decals & Figures',
+    description: siteDescription,
+    images: [
+      {
+        url: '/brand/og-card.png',
+        width: 1200,
+        height: 630,
+        alt: 'snithwork64: 1:64 parts, accessories, decals, and figures',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'snithwork64 | 1:64 Parts, Accessories, Decals & Figures',
+    description: siteDescription,
+    images: ['/brand/og-card.png'],
+  },
+};
+
+const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://snithwork64.vercel.app').replace(
+  /\/+$/,
+  '',
+);
+
 export default async function HomePage() {
   const [site, products] = await Promise.all([getSiteSettings(), getProducts()]);
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': `${baseUrl}/#organization`,
+        name: site.brandName,
+        url: `${baseUrl}/`,
+        logo: `${baseUrl}/brand/logo-christmas.webp`,
+        sameAs: [
+          site.contact.facebook,
+          site.contact.instagram,
+          site.contact.tiktok,
+          site.contact.shopee,
+        ],
+        contactPoint: [
+          {
+            '@type': 'ContactPoint',
+            contactType: 'customer service',
+            telephone: `+${site.contact.whatsappNumber}`,
+            url: `https://wa.me/${site.contact.whatsappNumber}`,
+          },
+        ],
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${baseUrl}/#website`,
+        name: site.brandName,
+        url: `${baseUrl}/`,
+        inLanguage: 'en',
+        publisher: { '@id': `${baseUrl}/#organization` },
+      },
+    ],
+  };
 
   return (
     <div className="relative isolate flex min-h-screen flex-col overflow-x-clip">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
+      />
       <PageBackdrop />
       <Snowfall />
       <a href="#main" className="skip-link">

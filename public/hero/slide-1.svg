@@ -4,7 +4,7 @@
       <stop offset="0" stop-color="#0B0C0E"/>
       <stop offset="1" stop-color="#101214"/>
     </linearGradient>
-    <radialGradient id="glow1" cx="0.74" cy="0.46" r="0.42">
+    <radialGradient id="glow1" cx="0.55" cy="0.46" r="0.4">
       <stop offset="0" stop-color="#FFB000" stop-opacity="0.15"/>
       <stop offset="0.6" stop-color="#FFB000" stop-opacity="0.03"/>
       <stop offset="1" stop-color="#FFB000" stop-opacity="0"/>
@@ -12,29 +12,29 @@
   </defs>
   <rect width="1600" height="1000" fill="url(#bg1)"/>
   <g opacity="0.95">
-    <polygon points="800,0 910,0 690,1000 580,1000" fill="#14171A"/>
-    <polygon points="970,0 1080,0 860,1000 750,1000" fill="#14171A"/>
-    <polygon points="1140,0 1250,0 1030,1000 920,1000" fill="#14171A"/>
-    <polygon points="1310,0 1420,0 1200,1000 1090,1000" fill="#14171A"/>
-    <polygon points="1480,0 1590,0 1370,1000 1260,1000" fill="#14171A"/>
+    <polygon points="520,0 630,0 410,1000 300,1000" fill="#14171A"/>
+    <polygon points="690,0 800,0 580,1000 470,1000" fill="#14171A"/>
+    <polygon points="860,0 970,0 750,1000 640,1000" fill="#14171A"/>
+    <polygon points="1030,0 1140,0 920,1000 810,1000" fill="#14171A"/>
+    <polygon points="1200,0 1310,0 1090,1000 980,1000" fill="#14171A"/>
   </g>
   <rect width="1600" height="1000" fill="url(#glow1)"/>
   <g fill="none" stroke="#2A2E33" stroke-width="2">
     <path d="M0,564 C480,448 920,644 1600,514"/>
     <path d="M0,630 C500,516 960,706 1600,592" opacity="0.7"/>
   </g>
-  <g transform="rotate(-9 1080 418)">
-    <rect x="920" y="400" width="330" height="32" fill="#FFB000"/>
-    <rect x="966" y="448" width="92" height="8" fill="#FFB000" opacity="0.65"/>
+  <g transform="rotate(-9 860 418)">
+    <rect x="700" y="400" width="330" height="32" fill="#FFB000"/>
+    <rect x="746" y="448" width="92" height="8" fill="#FFB000" opacity="0.65"/>
   </g>
-  <g transform="translate(820 360)">
+  <g transform="translate(540 360)">
     <text x="0" y="0" fill="#B9B6AE" font-family="Arial, Helvetica, sans-serif" font-size="18" letter-spacing="5">HERO 01 · PHOTO COMING SOON</text>
     <rect x="0" y="14" width="54" height="4" fill="#FFB000"/>
   </g>
-  <g transform="translate(1260 398)">
+  <g transform="translate(980 398)">
     <rect x="0" y="0" width="110" height="56" fill="none" stroke="#F4F1EA" stroke-width="3"/>
     <text x="55" y="39" fill="#F4F1EA" text-anchor="middle" font-family="Arial Narrow, Impact, Arial, sans-serif" font-weight="700" font-size="36" letter-spacing="2">1:64</text>
   </g>
-  <text x="1370" y="590" text-anchor="end" fill="#F4F1EA" font-family="Arial Narrow, Impact, Arial, sans-serif" font-weight="700" font-size="168" letter-spacing="6">PART</text>
-  <text x="1370" y="638" text-anchor="end" fill="#B9B6AE" font-family="Arial, Helvetica, sans-serif" font-size="22" letter-spacing="8">PARTS</text>
+  <text x="1100" y="590" text-anchor="end" fill="#F4F1EA" font-family="Arial Narrow, Impact, Arial, sans-serif" font-weight="700" font-size="168" letter-spacing="6">PART</text>
+  <text x="1100" y="638" text-anchor="end" fill="#B9B6AE" font-family="Arial, Helvetica, sans-serif" font-size="22" letter-spacing="8">PARTS</text>
 </svg>

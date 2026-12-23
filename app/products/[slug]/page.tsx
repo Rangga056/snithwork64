@@ -19,7 +19,10 @@ export const dynamicParams = false;
 
 type PageProps = { params: Promise<{ slug: string }> };
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://snithwork64.vercel.app';
+const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://snithwork64.vercel.app').replace(
+  /\/+$/,
+  '',
+);
 
 export async function generateStaticParams() {
   const products = await getProducts();
@@ -39,18 +42,25 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const ogImage =
     first && !first.src.endsWith('.svg')
       ? { url: first.src, alt: first.alt, width: first.width ?? 1200, height: first.height ?? 900 }
-      : { url: '/brand/backdrop.png', width: 900, height: 1600, alt: 'snithwork64 dark backdrop' };
+      : { url: '/brand/og-card.png', width: 1200, height: 630, alt: 'snithwork64: 1:64 parts, accessories, decals, and figures' };
 
   return {
     title: `${product.name} (${category.label})`,
     description,
     alternates: { canonical: `/products/${product.slug}` },
+    robots: { index: true, follow: true },
     openGraph: {
       type: 'website',
       title: `${product.name} | snithwork64`,
       description,
       url: `/products/${product.slug}`,
       images: [ogImage],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${product.name} | snithwork64`,
+      description,
+      images: [ogImage.url],
     },
   };
 }
@@ -72,8 +82,8 @@ export default async function ProductPage({ params }: PageProps) {
 
   const rate = product.priceIdr != null ? await fetchUsdRate() : null;
   const productUrl = `${baseUrl}/products/${product.slug}`;
-  const primaryHref = waLink(productMessage(product, productUrl));
-  const askHref = waLink(askMessage(product, productUrl));
+  const primaryHref = waLink(productMessage(product, productUrl), site.contact.whatsappNumber);
+  const askHref = waLink(askMessage(product, productUrl), site.contact.whatsappNumber);
 
   const primaryLabel =
     product.status === 'coming_soon'
@@ -85,15 +95,78 @@ export default async function ProductPage({ params }: PageProps) {
           : 'Order on WhatsApp';
 
   const rateDate = rate ? formatRateDate(rate.updatedAt) : null;
-  const usdLine =
-    product.priceIdr != null && rate
-      ? `${formatUsdApprox(product.priceIdr, rate)}${rateDate ? ` · rate ${rateDate}` : ''}`
-      : null;
+  const usdPrice =
+    product.priceIdr != null && rate ? formatUsdApprox(product.priceIdr, rate) : null;
 
   const scale = product.scale ?? '1:64';
 
+  const availability =
+    product.status === 'ready'
+      ? 'https://schema.org/InStock'
+      : product.status === 'preorder'
+        ? 'https://schema.org/PreOrder'
+        : product.status === 'sold'
+          ? 'https://schema.org/SoldOut'
+          : 'https://schema.org/OutOfStock';
+
+  const productLd: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name,
+    description:
+      product.description.join(' ') ||
+      `${product.name} from the snithwork64 ${category.label.toLowerCase()} catalog.`,
+    sku: product.slug,
+    category: category.label,
+    url: productUrl,
+    brand: { '@type': 'Brand', name: 'snithwork64' },
+    image:
+      product.images.length > 0
+        ? product.images.map((image) =>
+            image.src.startsWith('http') ? image.src : `${baseUrl}${image.src}`,
+          )
+        : [`${baseUrl}/brand/og-card.png`],
+    ...(product.createdAt ? { releaseDate: product.createdAt } : {}),
+    ...(product.priceIdr != null
+      ? {
+          offers: {
+            '@type': 'Offer',
+            url: productUrl,
+            priceCurrency: 'IDR',
+            price: product.priceIdr,
+            availability,
+            itemCondition: 'https://schema.org/NewCondition',
+          },
+        }
+      : {}),
+  };
+
+  const breadcrumbLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${baseUrl}/` },
+      { '@type': 'ListItem', position: 2, name: 'Products', item: `${baseUrl}/#products` },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: category.label,
+        item: `${baseUrl}/?category=${category.slug}#products`,
+      },
+      { '@type': 'ListItem', position: 4, name: product.name, item: productUrl },
+    ],
+  };
+
   return (
     <div className="relative isolate flex min-h-screen flex-col overflow-x-clip">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productLd).replace(/</g, '\\u003c') }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd).replace(/</g, '\\u003c') }}
+      />
       <PageBackdrop />
       <Snowfall />
       <a href="#main" className="skip-link">
@@ -177,10 +250,19 @@ export default async function ProductPage({ params }: PageProps) {
                 </p>
                 {product.priceIdr != null ? (
                   <>
-                    <p className="mt-2 break-words font-display text-4xl font-bold leading-none tracking-tight text-bone sm:text-5xl">
-                      {formatIdr(product.priceIdr)}
-                    </p>
-                    {usdLine && <p className="mt-2 text-sm text-steel">{usdLine}</p>}
+                    <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
+                      <p className="break-words font-display text-4xl font-bold leading-none tracking-tight text-bone sm:text-5xl">
+                        {formatIdr(product.priceIdr)}
+                      </p>
+                      {usdPrice && (
+                        <p className="font-display text-2xl font-semibold leading-none text-steel sm:text-3xl">
+                          {usdPrice}
+                        </p>
+                      )}
+                    </div>
+                    {rateDate && (
+                      <p className="mt-2 text-xs text-steel">Rate {rateDate}</p>
+                    )}
                   </>
                 ) : (
                   <>

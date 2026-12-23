@@ -150,6 +150,18 @@ async function main() {
       caption: slide.caption,
     })),
     currency: { secondary: 'USD' },
+    contact: {
+      whatsappNumber: site.contact.whatsappNumber,
+      facebook: site.contact.facebook,
+      instagram: site.contact.instagram,
+      tiktok: site.contact.tiktok,
+      shopee: site.contact.shopee,
+    },
+    theme: {
+      primary: site.theme.primary,
+      secondary: site.theme.secondary,
+      accent: site.theme.accent,
+    },
     footerText: site.footerText,
   };
 

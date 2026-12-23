@@ -17,12 +17,12 @@ function heroSlide({ index, word, caption, variant }) {
   const w = 1600;
   const h = 1000;
   const n = String(index).padStart(2, '0');
-  // Art is kept in a right-side safe band (x 780..1390, y 330..670) so the
-  // full-bleed object-cover crop still shows it on phones and ultrawide screens.
-  const shift = variant === 1 ? 0 : variant === 2 ? 150 : 300;
+  // Art sits inside a central band (x 520..1140, y 330..670) so the full-bleed
+  // object-cover crop keeps it centered on phones and still readable on ultrawide screens.
+  const shift = variant === 1 ? 0 : variant === 2 ? 80 : 160;
   const slats = [0, 1, 2, 3, 4]
     .map((i) => {
-      const x = 800 + shift + i * 170;
+      const x = 520 + shift + i * 170;
       return `<polygon points="${x},0 ${x + 110},0 ${x - 110},${h} ${x - 220},${h}" fill="#14171A"/>`;
     })
     .join('\n    ');
@@ -37,7 +37,7 @@ function heroSlide({ index, word, caption, variant }) {
       <stop offset="0" stop-color="#0B0C0E"/>
       <stop offset="1" stop-color="#101214"/>
     </linearGradient>
-    <radialGradient id="glow${index}" cx="0.74" cy="0.46" r="0.42">
+    <radialGradient id="glow${index}" cx="0.55" cy="0.46" r="0.4">
       <stop offset="0" stop-color="#FFB000" stop-opacity="0.15"/>
       <stop offset="0.6" stop-color="#FFB000" stop-opacity="0.03"/>
       <stop offset="1" stop-color="#FFB000" stop-opacity="0"/>
@@ -52,20 +52,20 @@ function heroSlide({ index, word, caption, variant }) {
     <path d="${curveA}"/>
     <path d="${curveB}" opacity="0.7"/>
   </g>
-  <g transform="rotate(${rot} 1080 418)">
-    <rect x="920" y="400" width="330" height="32" fill="#FFB000"/>
-    <rect x="966" y="448" width="92" height="8" fill="#FFB000" opacity="0.65"/>
+  <g transform="rotate(${rot} 860 418)">
+    <rect x="700" y="400" width="330" height="32" fill="#FFB000"/>
+    <rect x="746" y="448" width="92" height="8" fill="#FFB000" opacity="0.65"/>
   </g>
-  <g transform="translate(820 360)">
+  <g transform="translate(540 360)">
     <text x="0" y="0" fill="#B9B6AE" font-family="${SANS}" font-size="18" letter-spacing="5">HERO ${n} · PHOTO COMING SOON</text>
     <rect x="0" y="14" width="54" height="4" fill="#FFB000"/>
   </g>
-  <g transform="translate(1260 398)">
+  <g transform="translate(980 398)">
     <rect x="0" y="0" width="110" height="56" fill="none" stroke="#F4F1EA" stroke-width="3"/>
     <text x="55" y="39" fill="#F4F1EA" text-anchor="middle" font-family="${CONDENSED}" font-weight="700" font-size="36" letter-spacing="2">1:64</text>
   </g>
-  <text x="1370" y="590" text-anchor="end" fill="#F4F1EA" font-family="${CONDENSED}" font-weight="700" font-size="168" letter-spacing="6">${word}</text>
-  <text x="1370" y="638" text-anchor="end" fill="#B9B6AE" font-family="${SANS}" font-size="22" letter-spacing="8">${caption.toUpperCase()}</text>
+  <text x="1100" y="590" text-anchor="end" fill="#F4F1EA" font-family="${CONDENSED}" font-weight="700" font-size="168" letter-spacing="6">${word}</text>
+  <text x="1100" y="638" text-anchor="end" fill="#B9B6AE" font-family="${SANS}" font-size="22" letter-spacing="8">${caption.toUpperCase()}</text>
 </svg>
 `;
 }
