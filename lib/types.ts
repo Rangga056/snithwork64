@@ -1,0 +1,72 @@
+export const CATEGORY_SLUGS = ['part', 'accessories', 'decal', 'figure'] as const;
+export type CategorySlug = (typeof CATEGORY_SLUGS)[number];
+
+export const PRODUCT_STATUSES = ['coming_soon', 'ready', 'preorder', 'sold'] as const;
+export type ProductStatus = (typeof PRODUCT_STATUSES)[number];
+
+export interface Category {
+  slug: CategorySlug;
+  label: string;
+  plural: string;
+}
+
+export interface ProductImage {
+  src: string;
+  alt: string;
+  width?: number;
+  height?: number;
+}
+
+export interface Product {
+  slug: string;
+  name: string;
+  category: CategorySlug;
+  priceIdr: number | null;
+  scale: string | null;
+  status: ProductStatus;
+  images: ProductImage[];
+  description: string[];
+  recommended: boolean;
+  waMessage: string | null;
+}
+
+export interface HeroSlide {
+  src: string;
+  alt: string;
+  caption: string;
+  width?: number;
+  height?: number;
+  /** Optional focal point (0..1) from a CMS hotspot, used for object-position. */
+  focalPoint?: { x: number; y: number };
+}
+
+export interface NavItem {
+  label: string;
+  href: string;
+}
+
+export interface SiteSettings {
+  brandName: string;
+  tagline: string;
+  nav: NavItem[];
+  marqueeTexts: string[];
+  heroHeadline: string;
+  heroSubheadline: string;
+  heroSlides: HeroSlide[];
+  currency: {
+    base: 'IDR';
+    secondary: 'USD' | null;
+  };
+  contact: {
+    whatsapp: string;
+    facebook: string;
+    tiktok: string;
+    shopee: string;
+  };
+  footerText: string;
+}
+
+export interface UsdRate {
+  rate: number;
+  updatedAt: string | null;
+}

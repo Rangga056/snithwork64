@@ -1,0 +1,24 @@
+{
+  "brandName": "snithwork64",
+  "tagline": "Small Details Matter",
+  "nav": [
+    { "label": "Products", "href": "/#products" },
+    { "label": "Contact", "href": "/#contact" }
+  ],
+  "marqueeTexts": ["Small Details Matter", "Parts", "Accessories", "Decals", "Figures", "1:64 Scale"],
+  "heroHeadline": "Small Details Matter.",
+  "heroSubheadline": "1:64 parts, accessories, decals, and figures. Message us on WhatsApp for availability, pricing, and orders.",
+  "heroSlides": [
+    { "src": "/hero/slide-1.svg", "alt": "Hero image 1 placeholder", "caption": "Parts", "width": 1600, "height": 1000 },
+    { "src": "/hero/slide-2.svg", "alt": "Hero image 2 placeholder", "caption": "Figures", "width": 1600, "height": 1000 },
+    { "src": "/hero/slide-3.svg", "alt": "Hero image 3 placeholder", "caption": "Decals", "width": 1600, "height": 1000 }
+  ],
+  "currency": { "base": "IDR", "secondary": "USD" },
+  "contact": {
+    "whatsapp": "https://wa.me/6285878698151",
+    "facebook": "https://www.facebook.com/share/1FERfSNG6b/?mibextid=wwXIfr",
+    "tiktok": "https://www.tiktok.com/@voghx1",
+    "shopee": "https://id.shp.ee/S8F1N3FS"
+  },
+  "footerText": "Small Details Matter."
+}

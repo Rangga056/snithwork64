@@ -1,0 +1,32 @@
+export const PRODUCTS_QUERY = `*[_type == "product" && defined(slug.current)] | order(name asc) {
+  _id,
+  name,
+  "slug": slug.current,
+  priceIdr,
+  category,
+  scale,
+  status,
+  "images": images[]{
+    "src": image.asset->url,
+    alt,
+    "width": image.asset->metadata.dimensions.width,
+    "height": image.asset->metadata.dimensions.height
+  },
+  description,
+  recommended,
+  waMessage
+}`;
+
+export const SITE_SETTINGS_QUERY = `*[_type == "siteSettings"][0]{
+  marqueeTexts,
+  heroHeadline,
+  heroSubheadline,
+  "heroSlides": heroSlides[]{
+    "src": image.asset->url,
+    alt,
+    caption,
+    "hotspot": image.hotspot{ x, y }
+  },
+  "currencySecondary": currency.secondary,
+  footerText
+}`;

@@ -1,0 +1,27 @@
+{
+  "slug": "accessories-03",
+  "name": "Accessories 03",
+  "category": "accessories",
+  "priceIdr": null,
+  "scale": "1:64",
+  "status": "coming_soon",
+  "images": [
+    {
+      "src": "/products/placeholders/accessories-1.svg",
+      "alt": "Accessories 03 photo placeholder 1",
+      "width": 1200,
+      "height": 900
+    },
+    {
+      "src": "/products/placeholders/accessories-2.svg",
+      "alt": "Accessories 03 photo placeholder 2",
+      "width": 1200,
+      "height": 900
+    }
+  ],
+  "description": [
+    "Placeholder listing. Photos, pricing, and details are coming soon."
+  ],
+  "recommended": false,
+  "waMessage": null
+}

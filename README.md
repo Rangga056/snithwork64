@@ -1,0 +1,174 @@
+# snithwork64
+
+Landing page and product catalog for snithwork64 (1:64 parts, accessories, decals, and figures).
+Next.js 16 App Router, statically generated, deployed on Vercel. No database.
+
+## Local development
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:3000.
+
+```bash
+npm run build      # static production build
+npm run start      # serve the production build
+npm run typecheck  # tsc --noEmit
+npm run test       # pure logic checks (recommendations, WhatsApp, currency, validation)
+```
+
+## Where content lives
+
+All editable content sits outside the components:
+
+- `content/site.json`: marquee lines, hero headline and subheadline, hero slides, socials, currency toggle, footer line.
+- `content/products/<slug>.json`: one file per product. `slug` is the URL (`/products/<slug>`).
+- `public/products/<slug>/`: product photos when editing locally; placeholders live in `public/products/placeholders/`.
+
+Product fields:
+
+| Field | Notes |
+| --- | --- |
+| `name`, `slug` | Required. `slug` is also the filename. |
+| `category` | One of `part`, `accessories`, `decal`, `figure`. |
+| `priceIdr` | Whole rupiah, integer. May be `null` only when status is `coming_soon`. |
+| `scale` | Optional, e.g. `1:64`. |
+| `status` | `coming_soon`, `ready`, `preorder`, or `sold`. |
+| `images` | Array of `{ src, alt, width?, height? }`, two or more for the gallery. First is the card cover. |
+| `description` | Array of paragraphs. |
+| `recommended` | Boolean. Flagged items feed the "Recommended for you" strip. |
+| `waMessage` | Optional custom WhatsApp text that overrides the automatic message. |
+
+Sample data: 12 placeholder products (3 per category), all `coming_soon`, no prices. Replace them via the CMS or edit the JSON by hand.
+
+IDR is the base price. The USD line (`≈ US$9.42 · rate 23 Dec 2026`) is computed at build time from `open.er-api.com` and disappears if the rate fetch fails or `currency.secondary` is `null` in `content/site.json`.
+
+## Sanity CMS
+
+The Studio is embedded at `/studio`. Without `NEXT_PUBLIC_SANITY_PROJECT_ID`, the site builds from local JSON and `/studio` shows setup steps.
+
+1. Create a free project at https://www.sanity.io/manage with dataset `production`.
+2. Add CORS origins `http://localhost:3000` and `https://snithwork64.vercel.app`.
+3. Set `NEXT_PUBLIC_SANITY_PROJECT_ID` (and `NEXT_PUBLIC_SANITY_DATASET` if not `production`) in `.env.local` and in Vercel.
+4. Deploy, open `/studio`, sign in, and fill the **Site settings** document and **Products**.
+5. In Vercel, create a Deploy Hook (Settings → Git → Deploy Hooks) and paste its URL into a Sanity webhook (API → Webhooks, trigger on create/update/delete, filter `_type in ["product", "siteSettings"]`). Publishing in Studio then rebuilds the static site.
+
+### Seed the placeholder products and site settings
+
+`npm run seed:sanity` uploads the 12 placeholder products (two photos each, status Coming soon, no price) and the `siteSettings` document (hero slides, headline, subheadline, ticker lines, footer line, USD conversion on) into Sanity. It rasterizes the SVG placeholders to PNG first so Sanity's image pipeline accepts them.
+
+1. In https://www.sanity.io/manage open the project → **API** → **Tokens** → **Add API token**. Name it `seed script`, role **Editor**.
+2. Copy the token into `.env.local` (git-ignored, never sent to Vercel):
+   `SANITY_API_WRITE_TOKEN=sk...`
+3. Run `npm run seed:sanity`. Open `/studio`; the 12 products and the Site settings document are now editable there. You can delete the token from `.env.local` and revoke it in Sanity afterwards.
+4. The script refuses to overwrite existing documents. To reset the placeholders later, run `npm run seed:sanity -- --force` (it replaces the 12 `product-<slug>` documents and `siteSettings`; products added by hand are untouched).
+
+After seeding, the live site uses the Sanity products. Publishing changes in Studio triggers the webhook/Deploy Hook; if no webhook is configured yet, redeploy in Vercel after publishing.
+
+### Editing content in Sanity Studio
+
+Open `https://snithwork64.vercel.app/studio` after deploy (or `http://localhost:3000/studio` locally) and sign in with the Sanity account that owns the project. The desk lists two places under **Content**: **Products** and **Site settings**.
+
+Changes are saved as drafts first. Click **Publish** (bottom right of the document) to send them live. The webhook triggers a Vercel rebuild, and the site updates in about 1 to 2 minutes. Always publish before leaving a document; an unpublished draft is not on the site.
+
+#### Add a product
+
+1. Go to **Content → Products** and click **Create new**.
+2. Fill **Name**. Click **Generate** on **Slug** to build the URL from the name, for example `part-01`. The page URL becomes `/products/<slug>`. Edit the slug before publishing if you want a different URL.
+3. Choose **Category**: `Part`, `Accessories`, `Decal`, or `Figure`.
+4. Choose **Status**:
+   - `Coming soon`: price is optional; the card shows "Price to be announced"; the button is "Notify me when available".
+   - `Ready`: price is required; the button is "Order on WhatsApp".
+   - `Pre-order`: price is required; the button is "Pre-order on WhatsApp".
+   - `Sold`: price is required; the button is "Ask about restock".
+5. Enter **Price (IDR)** as a whole number with no dots, commas, or `Rp`, for example `149000`.
+6. Leave **Scale** at `1:64` or type another scale.
+7. Under **Photos**, click **Add item** for each photo:
+   - Upload the image, set the crop/hotspot, and write **Alt text** that describes the photo (required, used by screen readers and link previews).
+   - Add one or more photos. At least one is required.
+   - The **first photo** is the card cover and main gallery image. Photos 2 and onward appear as gallery thumbnails. Drag the photo items to reorder them; drag the first one to the top to change the cover.
+8. Under **Description paragraphs**, click **Add item** once per paragraph. Keep each paragraph short.
+9. Turn on **Recommended** if the product should be prioritised in the "Recommended for you" strip on product pages.
+10. **Custom WhatsApp message** is optional. If filled, it replaces the automatic order message for this product. Leave it empty for the default message.
+11. Click **Publish**. After the rebuild, the product appears in the catalog grid, category filters, and its own `/products/<slug>` page.
+
+#### Edit a product
+
+1. Go to **Content → Products** and click the product.
+2. Change any field. To replace a photo, open the photo item, remove the old image, upload the new one, and update **Alt text**.
+3. Drag photos to reorder; the first photo is always the card cover.
+4. Click **Publish**.
+
+Notes:
+
+- Changing **Slug** on an already-published product changes its URL; the old `/products/<old-slug>` address will return 404 after the next rebuild. Update any shared links.
+- Marking an item **Sold** keeps its page live and changes the CTA to "Ask about restock".
+- Switching a priced item back to **Coming soon** keeps the price hidden until the status is changed again.
+
+#### Remove a product
+
+1. Go to **Content → Products** and open the product.
+2. Open the document menu (**...** at the top right) and choose **Delete**.
+3. Confirm. If the document only had a draft, delete the published version too.
+4. The removal webhook triggers a rebuild; after it finishes, the product disappears from the grid and its URL returns 404.
+
+To hide a product without deleting it, set **Status** to `Sold` and publish instead.
+
+#### Edit the hero, headline, ticker, or footer
+
+Open **Content → Site settings** (there is only one document).
+
+- **Scrolling ticker lines**: one line per item. Each becomes a phrase in the amber ticker strip at the top of every page. Add, remove, or drag to reorder. At least one is required.
+- **Hero headline**: the large hero line. Keep it short (about 3 to 6 words) so the line breaks stay balanced.
+- **Hero subheadline**: the supporting sentence under the headline.
+- **Hero carousel slides**: click **Add item**, upload the image, write **Alt text**, and add a short **Caption** (shown in the bottom bar with the slide counter). Drag items to reorder. At least one slide is required. The carousel is full-bleed edge to edge; use wide landscape images (2400x1350 or larger). Set the image hotspot on the subject (often slightly right of center) so the focal point stays visible when the image is cropped on phones and ultrawide monitors. Keep important details away from the outer 15% top and bottom.
+- **Currency → Convert IDR prices to**: choose `US Dollar (USD)` to show an approximate USD line under IDR prices. Clear the field to show IDR only. The exchange rate is fetched at build time; if the fetch fails, only IDR is shown.
+- **Footer line**: the short sentence next to the logo in the footer.
+- Click **Publish** and wait for the rebuild.
+
+Site settings fall back to `content/site.json` for any empty field. Brand name, navigation links, WhatsApp number, Facebook, TikTok, and Shopee URLs are not in Sanity yet; edit `content/site.json` and push to change them.
+
+#### If a change does not appear on the live site
+
+1. Check that the document was **Published**, not just saved as a draft.
+2. Check the Sanity webhook (sanity.io/manage → project → API → Webhooks) points at the Vercel Deploy Hook, triggers on create/update/delete, and the filter includes `_type in ["product", "siteSettings"]`.
+3. Check Vercel → Deployments for a new build; open its log if it failed.
+4. If Sanity is unreachable at build time or returns zero products, the build logs a warning and falls back to the local `content/` files. Check the build log for `[content]` lines.
+
+Data behaviour:
+
+- Site settings: Sanity fields override the matching local `content/site.json` fields when non-empty. Socials, nav, and contact stay in `content/site.json`.
+- Products: if Sanity is configured and returns at least one product, those are used. If Sanity is not configured, fails, or has zero products, the local 12 placeholder products are shown so the catalog is never blank while it is being stocked.
+
+Schemas: `sanity/schemaTypes/product.ts` and `sanity/schemaTypes/siteSettings.ts`. Queries: `sanity/queries.ts`.
+
+## WhatsApp
+
+All order and question CTAs open `https://wa.me/6285878698151` with a pre-filled message built in `lib/whatsapp.ts`. Product messages include the name, IDR price when present, and the product URL. `coming_soon` asks to be notified, `sold` asks about restock, and `waMessage` overrides any of them.
+
+## Deploy on Vercel
+
+1. Push this folder to `https://github.com/Rangga056/snithwork64`.
+2. Import the repo in Vercel. Framework preset: Next.js. Build command `npm run build`.
+3. Environment variables (optional until Sanity is connected): `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`, `NEXT_PUBLIC_SITE_URL=https://snithwork64.vercel.app`.
+4. Deploy. Output routes: `/`, `/products/<slug>` (static), `/studio` (Sanity Studio), `/404`.
+
+## Placeholder assets
+
+`node scripts/generate-placeholders.mjs` regenerates the 3 hero slide SVGs and 8 product placeholder SVGs. All are clearly labeled as placeholders and can be deleted once real photos exist. Brand assets are in `public/brand/` (`logo.webp` supplied by the owner, `backdrop.png` supplied by the owner). `app/icon.png` (512px favicon) and `app/apple-icon.png` (180px) are the supplied logo composed on the carbon background; replace those files to change the icon.
+
+## Structure
+
+```
+app/                 routes, layout, global styles, studio route
+components/          page sections and UI
+content/             editable JSON content (fallback + defaults)
+hooks/               reduced-motion hook
+lib/                 content adapter, currency, recommendations, WhatsApp, validation
+sanity/              schema types, queries, client
+public/              brand, hero and product placeholder assets
+scripts/             placeholder generator
+tests/               node:test logic checks
+```

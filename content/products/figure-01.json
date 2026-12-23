@@ -1,0 +1,27 @@
+{
+  "slug": "figure-01",
+  "name": "Figure 01",
+  "category": "figure",
+  "priceIdr": null,
+  "scale": "1:64",
+  "status": "coming_soon",
+  "images": [
+    {
+      "src": "/products/placeholders/figure-1.svg",
+      "alt": "Figure 01 photo placeholder 1",
+      "width": 1200,
+      "height": 900
+    },
+    {
+      "src": "/products/placeholders/figure-2.svg",
+      "alt": "Figure 01 photo placeholder 2",
+      "width": 1200,
+      "height": 900
+    }
+  ],
+  "description": [
+    "Placeholder listing. Photos, pricing, and details are coming soon."
+  ],
+  "recommended": false,
+  "waMessage": null
+}

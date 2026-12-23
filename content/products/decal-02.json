@@ -1,0 +1,27 @@
+{
+  "slug": "decal-02",
+  "name": "Decal 02",
+  "category": "decal",
+  "priceIdr": null,
+  "scale": "1:64",
+  "status": "coming_soon",
+  "images": [
+    {
+      "src": "/products/placeholders/decal-1.svg",
+      "alt": "Decal 02 photo placeholder 1",
+      "width": 1200,
+      "height": 900
+    },
+    {
+      "src": "/products/placeholders/decal-2.svg",
+      "alt": "Decal 02 photo placeholder 2",
+      "width": 1200,
+      "height": 900
+    }
+  ],
+  "description": [
+    "Placeholder listing. Photos, pricing, and details are coming soon."
+  ],
+  "recommended": false,
+  "waMessage": null
+}

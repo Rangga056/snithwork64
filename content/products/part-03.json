@@ -1,0 +1,27 @@
+{
+  "slug": "part-03",
+  "name": "Part 03",
+  "category": "part",
+  "priceIdr": null,
+  "scale": "1:64",
+  "status": "coming_soon",
+  "images": [
+    {
+      "src": "/products/placeholders/part-1.svg",
+      "alt": "Part 03 photo placeholder 1",
+      "width": 1200,
+      "height": 900
+    },
+    {
+      "src": "/products/placeholders/part-2.svg",
+      "alt": "Part 03 photo placeholder 2",
+      "width": 1200,
+      "height": 900
+    }
+  ],
+  "description": [
+    "Placeholder listing. Photos, pricing, and details are coming soon."
+  ],
+  "recommended": false,
+  "waMessage": null
+}
