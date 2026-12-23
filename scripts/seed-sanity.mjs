@@ -70,7 +70,8 @@ const readJson = (file) => JSON.parse(readFileSync(path.join(root, file), 'utf8'
 
 // Rasterize the SVG placeholders so Sanity's image pipeline accepts them.
 async function uploadSvg(svgPath, filename, width) {
-  const png = await sharp(path.join(root, svgPath))
+  const absPath = path.join(root, 'public', svgPath.replace(/^\/+/, ''));
+  const png = await sharp(absPath)
     .resize({ width })
     .png({ compressionLevel: 9 })
     .toBuffer();
