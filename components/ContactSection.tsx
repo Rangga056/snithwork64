@@ -22,6 +22,12 @@ export function ContactSection({ site }: { site: SiteSettings }) {
       note: 'Marketplace storefront',
     },
     {
+      label: 'Instagram',
+      handle: '@snithwork',
+      href: site.contact.instagram,
+      note: 'Follow',
+    },
+    {
       label: 'TikTok',
       handle: '@voghx1',
       href: site.contact.tiktok,

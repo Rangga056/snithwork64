@@ -60,6 +60,7 @@ export interface SiteSettings {
   contact: {
     whatsapp: string;
     facebook: string;
+    instagram: string;
     tiktok: string;
     shopee: string;
   };

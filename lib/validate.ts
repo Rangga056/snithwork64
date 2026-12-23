@@ -186,7 +186,7 @@ export function validateSite(raw: unknown, source: string): SiteSettings {
   }
 
   if (!isObject(raw.contact)) fail('site', source, 'contact must be an object');
-  const contactFields = ['whatsapp', 'facebook', 'tiktok', 'shopee'] as const;
+  const contactFields = ['whatsapp', 'facebook', 'instagram', 'tiktok', 'shopee'] as const;
   const contact = {} as SiteSettings['contact'];
   for (const key of contactFields) {
     const url = nonEmptyString(raw.contact[key], 'site', source, `contact.${key}`);

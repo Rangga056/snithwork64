@@ -4,6 +4,7 @@ import { BrandLogo } from './BrandLogo';
 export function Footer({ site }: { site: SiteSettings }) {
   const socials = [
     { label: 'Facebook', href: site.contact.facebook },
+    { label: 'Instagram', href: site.contact.instagram },
     { label: 'TikTok', href: site.contact.tiktok },
     { label: 'Shopee', href: site.contact.shopee },
     { label: 'WhatsApp', href: site.contact.whatsapp },

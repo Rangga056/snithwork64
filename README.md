@@ -128,7 +128,7 @@ Open **Content → Site settings** (there is only one document).
 - **Footer line**: the short sentence next to the logo in the footer.
 - Click **Publish** and wait for the rebuild.
 
-Site settings fall back to `content/site.json` for any empty field. Brand name, navigation links, WhatsApp number, Facebook, TikTok, and Shopee URLs are not in Sanity yet; edit `content/site.json` and push to change them.
+Site settings fall back to `content/site.json` for any empty field. Brand name, navigation links, WhatsApp number, Facebook, Instagram, TikTok, and Shopee URLs are not in Sanity yet; edit `content/site.json` and push to change them.
 
 #### If a change does not appear on the live site
 
