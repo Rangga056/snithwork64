@@ -34,11 +34,11 @@ export function ProductStrip({
         {title}
       </h2>
 
-      <ul className="rail mt-7 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 lg:grid lg:grid-cols-4 lg:overflow-visible lg:pb-0">
+      <ul className="rail mt-7 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:gap-4 lg:grid lg:grid-cols-4 lg:overflow-visible lg:pb-0">
         {products.map((product, index) => (
           <li
             key={product.slug}
-            className="w-[78%] shrink-0 snap-start sm:w-[46%] lg:w-auto"
+            className="w-[47%] shrink-0 snap-start sm:w-[42%] lg:w-auto"
           >
             <Reveal className="h-full" delay={index % 4}>
               <ProductCard product={product} />

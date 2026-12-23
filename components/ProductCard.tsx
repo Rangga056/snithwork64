@@ -13,7 +13,7 @@ export function ProductCard({ product }: { product: Product }) {
     <article className="h-full">
       <a
         href={`/products/${product.slug}`}
-        className="group relative flex h-full flex-col overflow-hidden rounded-[6px] border border-white/10 bg-carbon-2 transition-[transform,border-color] duration-300 hover:-translate-y-1 hover:border-signal focus-visible:-translate-y-1 focus-visible:border-signal"
+        className="group relative flex h-full flex-col overflow-hidden border border-white/12 bg-carbon-2 transition-[transform,border-color] duration-300 hover:-translate-y-1 hover:border-signal focus-visible:-translate-y-1 focus-visible:border-signal"
       >
         <div className="relative aspect-[4/3] overflow-hidden bg-carbon-3">
           {cover ? (
@@ -21,7 +21,7 @@ export function ProductCard({ product }: { product: Product }) {
               src={cover.src}
               alt={cover.alt}
               fill
-              sizes="(min-width: 1024px) 320px, (min-width: 640px) 45vw, 80vw"
+              sizes="(min-width: 1024px) 320px, (min-width: 640px) 45vw, 50vw"
               className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045] group-focus-visible:scale-[1.045]"
             />
           ) : (
@@ -30,10 +30,13 @@ export function ProductCard({ product }: { product: Product }) {
             </div>
           )}
 
-          <CategoryTag category={product.category} className="absolute left-3 top-3" />
+          <div className="absolute left-2.5 top-2.5 hidden sm:left-3 sm:top-3 sm:block">
+            <CategoryTag category={product.category} />
+          </div>
           <StatusTag
             status={product.status}
-            className="absolute right-3 top-3 -rotate-2 origin-top-right"
+            compact
+            className="absolute right-2 top-2 -rotate-2 origin-top-right sm:right-3 sm:top-3"
           />
 
           <span
@@ -42,26 +45,28 @@ export function ProductCard({ product }: { product: Product }) {
           />
         </div>
 
-        <div className="flex flex-1 flex-col border-t border-white/10 px-4 pb-4 pt-4">
-          <div className="flex items-start justify-between gap-3">
-            <h3 className="font-display text-2xl font-semibold uppercase leading-none tracking-tight text-bone">
+        <div className="flex flex-1 flex-col px-3 pb-3 pt-3 sm:px-4 sm:pb-4 sm:pt-4">
+          <div className="flex items-start justify-between gap-2 sm:gap-3">
+            <h3 className="break-words font-display text-lg font-semibold uppercase leading-[0.95] tracking-tight text-bone sm:text-2xl sm:leading-none">
               {product.name}
             </h3>
-            <span className="stamp mt-0.5 shrink-0 text-steel" aria-label={`Scale ${scale}`}>
-              {scale}
+            <span className="hidden shrink-0 sm:inline-block">
+              <span className="stamp mt-0.5 text-steel" aria-label={`Scale ${scale}`}>
+                {scale}
+              </span>
             </span>
           </div>
 
-          <div className="mt-auto flex items-end justify-between gap-3 pt-5">
-            <span className="font-display text-xs font-bold uppercase tracking-[0.18em] text-steel">
+          <div className="mt-auto flex flex-col gap-0.5 pt-3 sm:flex-row sm:items-end sm:justify-between sm:gap-3 sm:pt-5">
+            <span className="font-display text-[0.68rem] font-bold uppercase tracking-[0.14em] text-steel sm:text-xs sm:tracking-[0.18em]">
               {category.label}
             </span>
             {product.priceIdr != null ? (
-              <span className="font-display text-lg font-semibold uppercase leading-none tracking-tight text-bone">
+              <span className="font-display text-base font-semibold uppercase leading-none tracking-tight text-bone sm:text-lg">
                 {formatIdr(product.priceIdr)}
               </span>
             ) : (
-              <span className="text-right text-sm leading-tight text-steel">
+              <span className="text-xs leading-snug text-steel sm:text-right sm:text-sm sm:leading-tight">
                 Price to be announced
               </span>
             )}

@@ -9,7 +9,7 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
 
   if (images.length === 0) {
     return (
-      <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-[5px] border border-white/10 bg-carbon-2">
+      <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden border border-white/12 bg-carbon-2">
         <span aria-hidden="true" className="absolute left-0 top-0 h-6 w-6 border-l-2 border-t-2 border-signal" />
         <p className="font-display text-base font-bold uppercase tracking-[0.18em] text-steel">
           Photo coming soon
@@ -29,7 +29,7 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
           aria-hidden="true"
           className="pointer-events-none absolute -left-1.5 -top-1.5 h-9 w-9 border-l-2 border-t-2 border-signal"
         />
-        <div className="relative aspect-[4/3] overflow-hidden rounded-[5px] border border-white/10 bg-carbon-2">
+        <div className="relative aspect-[4/3] overflow-hidden border border-white/12 bg-carbon-2">
           {images.map((image, index) => {
             const shown = index === current;
             return (
@@ -73,7 +73,7 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
                 onClick={() => setActive(index)}
                 aria-label={`Show photo ${index + 1} of ${images.length}: ${image.alt}`}
                 aria-pressed={shown}
-                className={`relative h-16 w-20 shrink-0 overflow-hidden rounded-[4px] border bg-carbon-2 transition-colors sm:h-20 sm:w-24 ${
+                className={`relative h-16 w-20 shrink-0 overflow-hidden border bg-carbon-2 transition-colors sm:h-20 sm:w-24 ${
                   shown ? 'border-signal' : 'border-white/15 hover:border-steel'
                 }`}
               >

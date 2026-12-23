@@ -194,7 +194,7 @@ export function ProductGrid({ products }: { products: Product[] }) {
           </LedgerNote>
         </div>
       ) : (
-        <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {visible.map((product, index) => (
             <li key={product.slug} className="h-full">
               <Reveal className="h-full" delay={index % 4}>

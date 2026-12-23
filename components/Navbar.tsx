@@ -76,7 +76,7 @@ export function Navbar({ site }: { site: SiteSettings }) {
         <a
           href="/"
           aria-label="snithwork64 home"
-          className="inline-flex min-h-11 shrink-0 items-center rounded-[2px]"
+          className="inline-flex min-h-11 shrink-0 items-center"
         >
           <BrandLogo priority className="w-[112px] sm:w-[136px]" />
         </a>

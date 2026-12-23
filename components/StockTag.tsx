@@ -12,13 +12,19 @@ const STATUS_TONE: Record<ProductStatus, string> = {
 export function StatusTag({
   status,
   className = '',
+  compact = false,
 }: {
   status: ProductStatus;
   className?: string;
+  compact?: boolean;
 }) {
+  const size = compact
+    ? 'px-1.5 text-[0.64rem] tracking-[0.1em] sm:px-2.5 sm:text-[0.78rem] sm:tracking-[0.14em]'
+    : 'px-2.5 text-[0.78rem] tracking-[0.14em]';
+
   return (
     <span
-      className={`tag-cut inline-flex items-center px-2.5 py-1 font-display text-[0.78rem] font-bold uppercase leading-none tracking-[0.14em] ${STATUS_TONE[status]} ${className}`}
+      className={`tag-cut inline-flex items-center py-1 font-display font-bold uppercase leading-none ${size} ${STATUS_TONE[status]} ${className}`}
     >
       {STATUS_LABEL[status]}
     </span>

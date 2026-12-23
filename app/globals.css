@@ -80,7 +80,7 @@ body {
 :focus-visible {
   outline: 2px solid var(--signal);
   outline-offset: 3px;
-  border-radius: 2px;
+  border-radius: 0;
 }
 
 a,
@@ -106,7 +106,7 @@ button:disabled,
   background: var(--signal);
   color: var(--carbon);
   padding: 0.75rem 1rem;
-  border-radius: 4px;
+  border-radius: 0;
   font-weight: 600;
 }
 
@@ -120,7 +120,7 @@ button:disabled,
 .btn.btn-line {
   height: 3rem;
   min-height: 3rem;
-  border-radius: 4px;
+  border-radius: 0;
   padding-inline: 1.25rem;
   font-family: var(--font-body);
   font-size: 0.9375rem;
@@ -171,7 +171,7 @@ button:disabled,
   justify-content: center;
   width: 2.75rem;
   height: 2.75rem;
-  border-radius: 4px;
+  border-radius: 0;
   border: 1px solid rgba(244, 241, 234, 0.22);
   background-color: rgba(11, 12, 14, 0.55);
   color: var(--bone);
@@ -195,7 +195,7 @@ button:disabled,
   align-items: center;
   justify-content: center;
   border: 1px solid currentColor;
-  border-radius: 3px;
+  border-radius: 0;
   padding: 0.15rem 0.45rem;
   font-family: var(--font-display);
   font-size: 0.95rem;
