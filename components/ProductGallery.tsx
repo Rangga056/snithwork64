@@ -49,6 +49,8 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
     'inline-flex h-11 w-11 shrink-0 items-center justify-center border border-white/15 bg-carbon-2 text-bone transition-colors hover:border-signal hover:text-signal disabled:cursor-not-allowed disabled:border-white/5 disabled:text-steel/40 disabled:hover:border-white/5 disabled:hover:text-steel/40';
 
   // Mouse/pen drag scrolling; touch devices use native horizontal panning.
+  // Pointer capture starts only after the drag threshold so normal clicks
+  // still land on the thumbnail buttons.
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     const rail = railRef.current;
     if (!rail || event.pointerType === 'touch' || event.button !== 0) return;
@@ -59,8 +61,6 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
       startScrollLeft: rail.scrollLeft,
       moved: false,
     };
-    rail.setPointerCapture(event.pointerId);
-    setDragging(true);
   };
 
   const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -68,9 +68,15 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
     const drag = dragRef.current;
     if (!rail || !drag || drag.pointerId !== event.pointerId) return;
     const delta = event.clientX - drag.startX;
-    if (Math.abs(delta) > 3) {
+    if (!drag.moved && Math.abs(delta) > 3) {
       drag.moved = true;
       dragMovedRef.current = true;
+      try {
+        rail.setPointerCapture(event.pointerId);
+      } catch {
+        // Synthetic or already-released pointers cannot be captured; scrolling still works.
+      }
+      setDragging(true);
     }
     if (drag.moved) {
       event.preventDefault();
