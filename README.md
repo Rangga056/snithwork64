@@ -126,6 +126,8 @@ Open **Content → Site settings** (there is only one document).
 - **Hero carousel slides**: click **Add item**, upload the image, write **Alt text**, and add a short **Caption** (shown in the bottom bar with the slide counter). Drag items to reorder. At least one slide is required. Slides autoplay every 6 seconds in order (first slide shows on load), pause while a carousel control has keyboard focus, and have a Pause/Play control in the bar under the hero; they stop completely under `prefers-reduced-motion`. The carousel is full-bleed edge to edge; use wide landscape images (2400x1350 or larger). Set the image hotspot on the subject (often slightly right of center) so the focal point stays visible when the image is cropped on phones and ultrawide monitors. Keep important details away from the outer 15% top and bottom.
 - **Currency → Convert IDR prices to**: choose `US Dollar (USD)` to show an approximate USD line under IDR prices (IDR converted at the build-time rate, then multiplied by 2). Clear the field to show IDR only. The exchange rate is fetched at build time; if the fetch fails, only IDR is shown.
 - **Footer line**: the short sentence next to the logo in the footer.
+
+Seasonal touches live outside Sanity: `components/BrandLogo.tsx` uses `public/brand/logo-christmas.webp`, and `components/Snowfall.tsx` adds a 26-flake CSS-only snow layer to the home page, product pages, 404, and error screens. Snow is decorative, ignores pointer events, sits under the sticky header, and is hidden by `prefers-reduced-motion`.
 - Click **Publish** and wait for the rebuild.
 
 Site settings fall back to `content/site.json` for any empty field. Brand name, navigation links, WhatsApp number, Facebook, Instagram, TikTok, and Shopee URLs are not in Sanity yet; edit `content/site.json` and push to change them.
@@ -157,7 +159,7 @@ All order and question CTAs open `https://wa.me/6285878698151` with a pre-filled
 
 ## Placeholder assets
 
-`node scripts/generate-placeholders.mjs` regenerates the 3 hero slide SVGs and 8 product placeholder SVGs. All are clearly labeled as placeholders and can be deleted once real photos exist. Brand assets are in `public/brand/` (`logo.webp` supplied by the owner, `backdrop.png` supplied by the owner). `app/icon.png` (512px favicon) and `app/apple-icon.png` (180px) are the supplied logo composed on the carbon background; replace those files to change the icon.
+`node scripts/generate-placeholders.mjs` regenerates the 3 hero slide SVGs and 8 product placeholder SVGs. All are clearly labeled as placeholders and can be deleted once real photos exist. Brand assets are in `public/brand/`: `backdrop.png` (owner-supplied), `logo.webp` (original logo), and `logo-christmas.webp` (current active logo with Santa hat, cropped from the owner-supplied 928x1112 asset). `components/BrandLogo.tsx` points at the Christmas logo; change its `src` back to `/brand/logo.webp` and adjust the crop wrapper to revert after the holidays. `app/icon.png` (512px favicon) and `app/apple-icon.png` (180px) are generated from the Christmas logo composed on the carbon background; replace those files to change the icon.
 
 ## Structure
 

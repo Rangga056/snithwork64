@@ -1,5 +1,7 @@
 'use client';
 
+import { Snowfall } from '@/components/Snowfall';
+
 export default function ErrorPage({
   error,
   reset,
@@ -9,6 +11,7 @@ export default function ErrorPage({
 }) {
   return (
     <main id="main" className="flex min-h-screen flex-col items-center justify-center px-5 py-16 text-center">
+      <Snowfall />
       <p className="flex items-center gap-3 text-sm font-medium text-steel">
         <span aria-hidden="true" className="slash-mark" />
         Error

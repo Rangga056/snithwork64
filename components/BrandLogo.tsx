@@ -1,9 +1,9 @@
 import Image from 'next/image';
 
 /**
- * The supplied logo is 2000x2000 with the artwork in alpha bounds
- * (93, 555) to (1842, 1315). The image is offset so only that band shows,
- * keeping the wrapper's height honest for layout.
+ * Seasonal Christmas logo (calligraphy mark with Santa hat), cropped to the
+ * artwork bounds from the supplied 928x1112 asset. Original logo.webp is kept
+ * in public/brand; swap the src below to revert after the holidays.
  */
 export function BrandLogo({
   className = '',
@@ -15,17 +15,16 @@ export function BrandLogo({
   return (
     <span
       className={`relative block overflow-hidden ${className}`}
-      style={{ aspectRatio: '1749 / 760' }}
+      style={{ aspectRatio: '623 / 245' }}
     >
       <Image
-        src="/brand/logo.webp"
+        src="/brand/logo-christmas.webp"
         alt=""
-        width={2000}
-        height={2000}
+        width={623}
+        height={245}
         priority={priority}
         sizes="(min-width: 640px) 136px, 112px"
-        className="absolute h-auto max-w-none"
-        style={{ width: '114.35%', left: '-5.32%', top: '-73%' }}
+        className="h-full w-full object-contain"
       />
     </span>
   );

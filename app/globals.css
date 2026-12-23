@@ -380,6 +380,46 @@ button:disabled,
   animation: caption-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
+/* Seasonal snowfall: decorative layer over page content, under sticky header */
+.snowfall {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.snowflake {
+  position: absolute;
+  top: -8vh;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 9999px;
+  background-color: #f4f1ea;
+  opacity: 0;
+  animation: snow-fall var(--d) linear infinite;
+  animation-delay: calc(var(--delay) * -1s);
+  will-change: transform, opacity;
+}
+
+@keyframes snow-fall {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  8% {
+    opacity: var(--o);
+  }
+  92% {
+    opacity: var(--o);
+  }
+  100% {
+    transform: translate3d(var(--drift), 116vh, 0);
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -412,6 +452,10 @@ button:disabled,
   .reveal.reveal-armed {
     opacity: 1;
     transform: none;
+  }
+
+  .snowfall {
+    display: none;
   }
 
   *,

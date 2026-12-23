@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Snowfall } from '@/components/Snowfall';
 
 export const metadata: Metadata = {
   title: 'Page not found',
@@ -10,6 +11,7 @@ export default function NotFound() {
       id="main"
       className="relative isolate flex min-h-screen flex-col items-center justify-center overflow-hidden px-5 py-16 text-center"
     >
+      <Snowfall />
       <div
         aria-hidden="true"
         className="absolute inset-0 -z-10 bg-carbon bg-cover bg-center opacity-50"

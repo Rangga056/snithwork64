@@ -6,6 +6,7 @@ import { Navbar } from '@/components/Navbar';
 import { PageBackdrop } from '@/components/PageBackdrop';
 import { ProductGallery } from '@/components/ProductGallery';
 import { ProductStrip } from '@/components/ProductStrip';
+import { Snowfall } from '@/components/Snowfall';
 import { CategoryTag, StatusTag } from '@/components/StockTag';
 import { CATEGORY_BY_SLUG } from '@/lib/categories';
 import { getProduct, getProducts, getSiteSettings } from '@/lib/content';
@@ -94,6 +95,7 @@ export default async function ProductPage({ params }: PageProps) {
   return (
     <div className="relative isolate flex min-h-screen flex-col overflow-x-clip">
       <PageBackdrop />
+      <Snowfall />
       <a href="#main" className="skip-link">
         Skip to content
       </a>

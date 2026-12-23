@@ -6,6 +6,7 @@ import { Navbar } from '@/components/Navbar';
 import { PageBackdrop } from '@/components/PageBackdrop';
 import { ProductGrid } from '@/components/ProductGrid';
 import { Reveal } from '@/components/Reveal';
+import { Snowfall } from '@/components/Snowfall';
 import { getProducts, getSiteSettings } from '@/lib/content';
 
 export default async function HomePage() {
@@ -14,6 +15,7 @@ export default async function HomePage() {
   return (
     <div className="relative isolate flex min-h-screen flex-col overflow-x-clip">
       <PageBackdrop />
+      <Snowfall />
       <a href="#main" className="skip-link">
         Skip to content
       </a>
