@@ -62,7 +62,7 @@ function heroSlide({ index, word, caption, variant }) {
   </g>
   <g transform="translate(980 398)">
     <rect x="0" y="0" width="110" height="56" fill="none" stroke="#F4F1EA" stroke-width="3"/>
-    <text x="55" y="39" fill="#F4F1EA" text-anchor="middle" font-family="${CONDENSED}" font-weight="700" font-size="36" letter-spacing="2">1:64</text>
+    <text x="55" y="39" fill="#F4F1EA" text-anchor="middle" font-family="${CONDENSED}" font-weight="700" font-size="36" letter-spacing="2">64</text>
   </g>
   <text x="1100" y="590" text-anchor="end" fill="#F4F1EA" font-family="${CONDENSED}" font-weight="700" font-size="168" letter-spacing="6">${word}</text>
   <text x="1100" y="638" text-anchor="end" fill="#B9B6AE" font-family="${SANS}" font-size="22" letter-spacing="8">${caption.toUpperCase()}</text>
@@ -124,7 +124,7 @@ function productPlaceholder({ label, photo, variant }) {
   <text x="600" y="${variant === 1 ? 642 : 672}" fill="#B9B6AE" text-anchor="middle" font-family="${SANS}" font-size="20" letter-spacing="8" opacity="0.8">PHOTO COMING SOON</text>
   <g transform="translate(540 ${variant === 1 ? 760 : 736})" opacity="${variant === 1 ? 0.38 : 0.55}">
     <rect x="0" y="0" width="120" height="66" fill="none" stroke="#F4F1EA" stroke-width="3"/>
-    <text x="60" y="44" fill="#F4F1EA" text-anchor="middle" font-family="${CONDENSED}" font-weight="700" font-size="36" letter-spacing="2">1:64</text>
+    <text x="60" y="44" fill="#F4F1EA" text-anchor="middle" font-family="${CONDENSED}" font-weight="700" font-size="36" letter-spacing="2">64</text>
   </g>
   <rect x="28" y="28" width="${w - 56}" height="${h - 56}" fill="none" stroke="#2A2E33" stroke-width="2"/>
 </svg>

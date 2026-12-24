@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'Snithwork64',
     short_name: 'Snithwork64',
     description:
-      'Browse 1:64 scale parts, accessories, decals, and figures from Snithwork64. Open any product for photos, details, and direct WhatsApp orders.',
+      'Browse parts, accessories, decals, and figures from Snithwork64. Open any product for photos, details, and direct WhatsApp orders.',
     start_url: '/',
     display: 'standalone',
     background_color: '#0B0C0E',

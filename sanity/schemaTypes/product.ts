@@ -1,4 +1,5 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
+import { ValueInput, NumberValueInput } from '../components/ValueInput';
 
 const PRICED_STATUSES = ['ready', 'preorder', 'sold'];
 
@@ -9,6 +10,7 @@ export const product = defineType({
   fields: [
     defineField({
       name: 'name',
+      components: { input: ValueInput },
       title: 'Name',
       type: 'string',
       validation: (Rule) => Rule.required(),
@@ -39,6 +41,7 @@ export const product = defineType({
       name: 'priceIdr',
       title: 'Price (IDR)',
       type: 'number',
+      components: { input: NumberValueInput },
       description:
         'Whole rupiah, no decimals or separators. Example: 250000. Optional only while status is Coming soon.',
       validation: (Rule) =>
@@ -56,10 +59,10 @@ export const product = defineType({
     }),
     defineField({
       name: 'scale',
-      title: 'Scale',
+      components: { input: ValueInput },
+      title: 'Scale (optional)',
       type: 'string',
-      description: 'Example: 1:64',
-      initialValue: '1:64',
+      description: 'Shown as a stamp when set, for example 1:64. Leave empty when the item has no scale.',
     }),
     defineField({
       name: 'status',
@@ -97,6 +100,7 @@ export const product = defineType({
             }),
             defineField({
               name: 'alt',
+              components: { input: ValueInput },
               title: 'Alt text',
               type: 'string',
               description: 'Describes the photo for screen readers and when the image fails to load.',
@@ -114,7 +118,7 @@ export const product = defineType({
       name: 'description',
       title: 'Description paragraphs',
       type: 'array',
-      of: [defineArrayMember({ type: 'string' })],
+      of: [defineArrayMember({ type: 'string', title: 'Paragraph', components: { input: ValueInput } })],
     }),
     defineField({
       name: 'recommended',
@@ -125,6 +129,7 @@ export const product = defineType({
     }),
     defineField({
       name: 'waMessage',
+      components: { input: ValueInput },
       title: 'Custom WhatsApp message',
       type: 'text',
       rows: 3,

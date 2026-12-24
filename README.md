@@ -1,6 +1,6 @@
 # snithwork64
 
-Landing page and product catalog for snithwork64 (1:64 parts, accessories, decals, and figures).
+Landing page and product catalog for Snithwork64 (parts, accessories, decals, and figures).
 Next.js 16 App Router, statically generated, deployed on Vercel. No database.
 
 ## Local development
@@ -49,11 +49,11 @@ The home catalog shows 9 products per page (3 columns by 3 rows from `md` up, 2 
 
 - `category`: `part`, `accessories`, `decal`, or `figure` (omit for all). Shown as the Parts index rail.
 - `status`: `ready`, `preorder`, `coming_soon`, or `sold` (omit for all availability).
-- `minPrice` and `maxPrice`: whole IDR numbers, inclusive on both ends, for example `minPrice=50000&maxPrice=200000`. Leave either empty for an open-ended range. If min is larger than max they swap automatically. While a price bound is set, products without a price (Coming soon listings) are excluded.
+- Price range filter (`minPrice` / `maxPrice` in `lib/catalog.ts`) is **hidden from the catalog UI for now**: the Min/Max inputs are not rendered, and those URL params are ignored on load (products without a price are not excluded). The underlying filter and its unit tests stay in place for re-enabling later.
 - `sort`: `newest` (default; newest added, Sanity `_createdAt`), `updated` (recently updated, Sanity `_updatedAt`, then `_createdAt`), `recommended` (flagged products first), `name-asc`, `name-desc`, `price-asc`, or `price-desc`. Price sorts keep products without a price at the end.
 - `page`: page number, for example `/?status=ready&sort=price-asc&page=2#products`.
 
-All filters combine with AND. Changing any filter or sort returns to page 1, and a `Reset filters` button appears whenever something differs from the defaults. Pagination shows numbered pages with ellipsis gaps, Previous/Next buttons (disabled at the ends), and a live range such as `Showing 1-9 of 12 products` or `Showing 10-12 of 12 products`. Invalid params fall back to defaults.
+Visible filters combine with AND. Changing any filter or sort returns to page 1, and a `Reset filters` button appears whenever something differs from the defaults. Pagination shows numbered pages with ellipsis gaps, Previous/Next buttons (disabled at the ends), and a live range such as `Showing 1-9 of 12 products` or `Showing 10-12 of 12 products`. Invalid params fall back to defaults.
 
 Product page gallery: thumbnails stay in one horizontal row with Previous/Next arrows, click-to-select and mouse drag-to-scroll; touch uses native horizontal panning. The `Full size` button on the main photo opens a centered modal sized to the active image's aspect ratio (never larger than 90vh or the viewport width). Inside the modal: Escape closes, ArrowLeft/ArrowRight change photo, Tab is trapped, body scroll is locked, and focus returns to the opener. Open it on the product page with the `Full size` button.
 
@@ -100,7 +100,7 @@ Changes are saved as drafts first. Click **Publish** (bottom right of the docume
    - `Pre-order`: price is required; the button is "Pre-order on WhatsApp".
    - `Sold`: price is required; the button is "Ask about restock".
 5. Enter **Price (IDR)** as a whole number with no dots, commas, or currency prefix, for example `149000`.
-6. Leave **Scale** at `1:64` or type another scale.
+6. **Scale (optional)**: leave empty or type a scale such as `1:64`. When set it shows as a stamp on the card and the spec row; nothing is forced when empty.
 7. Under **Photos**, click **Add item** for each photo:
    - Upload the image, set the crop/hotspot, and write **Alt text** that describes the photo (required, used by screen readers and link previews).
    - Add one or more photos. At least one is required.
@@ -137,6 +137,7 @@ To hide a product without deleting it, set **Status** to `Sold` and publish inst
 Open **Content → Site settings** (there is only one document).
 
 - **Scrolling ticker lines**: one line per item. Each becomes a phrase in the amber ticker strip at the top of every page. Add, remove, or drag to reorder. At least one is required.
+- **Page copy**: an expandable object with editable text for the hero eyebrow (default `Part · Accessories · Decal · Figure`), hero primary and secondary button labels, the hero note, catalog eyebrow/heading/intro, and contact eyebrow/heading/paragraph/button. Empty fields fall back to `content/site.json` -> `copy`. The site no longer assumes every item is 1:64 in any built-in copy. Studio text, URL, and number fields use `sanity/components/ValueInput.tsx` so they always show the stored value, with the built-in default shown as placeholder when the field is empty; color fields use the same pattern in `ColorInput.tsx`.
 - **Hero headline**: the large hero line. Keep it short (about 3 to 6 words) so the line breaks stay balanced.
 - **Hero subheadline**: the supporting sentence under the headline.
 - **Hero carousel slides**: click **Add item**, upload the image, write **Alt text**, and add a short **Caption** (shown in the bottom bar with the slide counter). Drag items to reorder. At least one slide is required. Slides autoplay every 6 seconds in order (first slide shows on load), pause while a carousel control has keyboard focus, and have a Pause/Play control in the bar under the hero; they stop completely under `prefers-reduced-motion`. The carousel is full-bleed edge to edge; use wide landscape images (2400x1350 or larger). Set the image hotspot on the subject (often slightly right of center) so the focal point stays visible when the image is cropped on phones and ultrawide monitors. Keep important details away from the outer 15% top and bottom.
@@ -203,7 +204,7 @@ All order and question CTAs open `https://wa.me/6285878698151` with a pre-filled
 - Verification: `public/google3d3188c983275d26.html` is served at `/google3d3188c983275d26.html`, and the meta tag `google-site-verification` is set in `app/layout.tsx` (`fT-00BBi_MPf6xCfLtVDbET3LNw_5ZH393qYrwwprDE`). Google Search Console can verify either the HTML file or the meta tag.
 - Metadata: home and product pages set their own title, description, canonical URL, Open Graph, and Twitter tags. The default share image is `public/brand/og-card.png` (1200x630); product pages use the first Sanity photo when available. Set `NEXT_PUBLIC_SITE_URL=https://snithwork64.vercel.app` so canonicals and schema URLs are absolute.
 - Structured data: home emits `Organization` and `WebSite` JSON-LD (socials from Sanity, WhatsApp contact point). Product pages emit `Product` JSON-LD (name, images, description, brand, SKU, and `Offer` in IDR with availability when a price exists; offers are omitted while a price is unlisted) plus `BreadcrumbList`.
-- Titles and brand: root title `Snithwork64 | 1:64 Parts, Accessories, Decals & Figures`, template `%s | Snithwork64`, product titles `<Product> | <Category> | Snithwork64`; `applicationName`, `og:site_name`, Organization/WebSite schema name use `Snithwork64` with `alternateName: snithwork64`.
+- Titles and brand: root title `Snithwork64 | Parts, Accessories, Decals & Figures`, template `%s | Snithwork64`, product titles `<Product> | <Category> | Snithwork64`; `applicationName`, `og:site_name`, Organization/WebSite schema name use `Snithwork64` with `alternateName: snithwork64`.
 - Icons and manifest: static files in `public/` (`favicon.ico` with 16/32/48/64/128/256 sizes, `favicon-48x48.png`, `favicon-96x96.png`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` 180px) are linked explicitly in `app/layout.tsx`; `app/manifest.ts` serves `/manifest.webmanifest`. They replace the old `app/icon.png` and `app/apple-icon.png` so Google gets predictable static URLs.
 - Structured data uses the 512px icon as the Organization logo and the 1200x630 `og-card.png` for social images.
 - `app/sitemap.ts` serves `/sitemap.xml` with the home page and every product URL (product `lastmod` uses `updatedAt ?? createdAt`); `app/robots.ts` serves `/robots.txt` allowing everything except `/studio` and pointing at the sitemap. Both rebuild on publish.

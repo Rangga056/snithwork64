@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const ogImage =
     first && !first.src.endsWith('.svg')
       ? { url: first.src, alt: first.alt, width: first.width ?? 1200, height: first.height ?? 900 }
-      : { url: '/brand/og-card.png', width: 1200, height: 630, alt: 'Snithwork64: 1:64 parts, accessories, decals, and figures' };
+      : { url: '/brand/og-card.png', width: 1200, height: 630, alt: 'Snithwork64: parts, accessories, decals, and figures' };
   const title = `${product.name} | ${category.label}`;
 
   return {
@@ -101,7 +101,7 @@ export default async function ProductPage({ params }: PageProps) {
   const usdPrice =
     product.priceIdr != null && rate ? formatUsdApprox(product.priceIdr, rate) : null;
 
-  const scale = product.scale ?? '1:64';
+  const scale = product.scale;
 
   const availability =
     product.status === 'ready'
@@ -279,7 +279,9 @@ export default async function ProductPage({ params }: PageProps) {
                 )}
               </div>
 
-              <dl className="mt-6 grid grid-cols-3 border-y border-white/10">
+              <dl
+                className={`mt-6 grid ${scale ? 'grid-cols-3' : 'grid-cols-2'} border-y border-white/10`}
+              >
                 <div className="py-3.5 pr-3">
                   <dt className="font-display text-[11px] font-bold uppercase leading-none tracking-[0.18em] text-steel">
                     Category
@@ -288,14 +290,16 @@ export default async function ProductPage({ params }: PageProps) {
                     {category.label}
                   </dd>
                 </div>
-                <div className="border-l border-white/10 px-3 py-3.5">
-                  <dt className="font-display text-[11px] font-bold uppercase leading-none tracking-[0.18em] text-steel">
-                    Scale
-                  </dt>
-                  <dd className="mt-1.5">
-                    <span className="stamp text-bone">{scale}</span>
-                  </dd>
-                </div>
+                {scale && (
+                  <div className="border-l border-white/10 px-3 py-3.5">
+                    <dt className="font-display text-[11px] font-bold uppercase leading-none tracking-[0.18em] text-steel">
+                      Scale
+                    </dt>
+                    <dd className="mt-1.5">
+                      <span className="stamp text-bone">{scale}</span>
+                    </dd>
+                  </div>
+                )}
                 <div className="border-l border-white/10 py-3.5 pl-3">
                   <dt className="font-display text-[11px] font-bold uppercase leading-none tracking-[0.18em] text-steel">
                     Status

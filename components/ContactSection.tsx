@@ -58,24 +58,23 @@ export function ContactSection({ site }: { site: SiteSettings }) {
         aria-hidden="true"
         className="pointer-events-none absolute -bottom-10 right-0 select-none font-display text-[12rem] font-bold leading-none text-transparent [-webkit-text-stroke:1px_rgba(244,241,234,0.08)] sm:text-[18rem]"
       >
-        1:64
+        64
       </div>
 
       <div className="relative mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
         <Reveal>
           <p className="flex items-center gap-3 text-sm font-medium text-steel">
             <span aria-hidden="true" className="slash-mark" />
-            Contact
+            {site.copy.contactEyebrow}
           </p>
           <h2
             id="contact-title"
             className="mt-3 max-w-xl font-display text-5xl font-bold uppercase leading-[0.88] tracking-tight text-bone sm:text-6xl"
           >
-            Ask about any part, decal, or figure.
+            {site.copy.contactTitle}
           </h2>
           <p className="mt-5 max-w-lg text-base leading-relaxed text-steel">
-            Send us the product name or what you are looking for. We reply on WhatsApp with
-            availability and pricing, and you can also find us on our other channels.
+            {site.copy.contactBody}
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <a
@@ -84,7 +83,7 @@ export function ContactSection({ site }: { site: SiteSettings }) {
               rel="noopener noreferrer"
               className="btn btn-signal"
             >
-              Chat on WhatsApp
+              {site.copy.contactCta}
             </a>
             <a href="#products" className="btn btn-line">
               Back to products

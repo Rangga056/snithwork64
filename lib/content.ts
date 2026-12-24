@@ -4,6 +4,7 @@ import type { HeroSlide, Product, SiteSettings, ThemePalette } from './types.ts'
 import { CATEGORY_SLUGS } from './types.ts';
 import { validateProduct, validateSite } from './validate.ts';
 import { THEME_KEYS, isHexColor } from './theme.ts';
+import { COPY_KEYS } from './copy.ts';
 import { normalizeWhatsAppNumber } from './whatsapp.ts';
 import { sanityEnv } from '@/sanity/env';
 import { sanityClient } from '@/sanity/lib/client';
@@ -104,6 +105,14 @@ function mergeSanitySite(local: SiteSettings, raw: unknown): SiteSettings {
       if (isHexColor(value)) theme[key] = value.trim().toUpperCase();
     }
     merged.theme = theme;
+  }
+  if (typeof doc.copy === 'object' && doc.copy !== null) {
+    const rawCopy = doc.copy as Record<string, unknown>;
+    const copy = { ...local.copy };
+    for (const key of COPY_KEYS) {
+      if (nonEmpty(rawCopy[key])) copy[key] = rawCopy[key].trim();
+    }
+    merged.copy = copy;
   }
   if (typeof doc.contact === 'object' && doc.contact !== null) {
     const rawContact = doc.contact as Record<string, unknown>;

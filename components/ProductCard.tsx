@@ -7,7 +7,7 @@ import { CategoryTag, StatusTag } from './StockTag';
 export function ProductCard({ product }: { product: Product }) {
   const category = CATEGORY_BY_SLUG[product.category];
   const cover = product.images[0];
-  const scale = product.scale ?? '1:64';
+  const scale = product.scale;
 
   return (
     <article className="h-full">
@@ -50,11 +50,13 @@ export function ProductCard({ product }: { product: Product }) {
             <h3 className="break-words font-display text-lg font-semibold uppercase leading-[0.95] tracking-tight text-bone sm:text-2xl sm:leading-none">
               {product.name}
             </h3>
-            <span className="hidden shrink-0 sm:inline-block">
-              <span className="stamp mt-0.5 text-steel" aria-label={`Scale ${scale}`}>
-                {scale}
+            {scale && (
+              <span className="hidden shrink-0 sm:inline-block">
+                <span className="stamp mt-0.5 text-steel" aria-label={`Scale ${scale}`}>
+                  {scale}
+                </span>
               </span>
-            </span>
+            )}
           </div>
 
           <div className="mt-auto flex flex-col gap-0.5 pt-3 sm:flex-row sm:items-end sm:justify-between sm:gap-3 sm:pt-5">

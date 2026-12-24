@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   CATALOG_SORTS,
   CATALOG_STATUS_FILTERS,
@@ -10,7 +10,6 @@ import {
   getPageItems,
   isCatalogSort,
   isCatalogStatusFilter,
-  normalizePriceRange,
   parseCatalogQuery,
   type CatalogCategory,
   type CatalogQuery,
@@ -37,19 +36,16 @@ const DEFAULT_QUERY: CatalogQuery = {
 
 const CONTROL_CLASS =
   'h-11 min-h-11 w-full appearance-none border border-white/15 bg-carbon-2 pl-3 pr-10 font-body text-sm font-medium text-bone transition-colors hover:border-white/40 focus-visible:border-signal sm:w-auto';
-const INPUT_CLASS =
-  'h-11 min-h-11 w-full min-w-0 border border-white/15 bg-carbon-2 px-3 font-body text-sm font-medium text-bone transition-colors hover:border-white/40 focus-visible:border-signal';
 const LABEL_CLASS = 'font-display text-xs font-bold uppercase tracking-[0.16em] text-steel';
-const SMALL_LABEL_CLASS =
-  'font-display text-[0.65rem] font-bold uppercase tracking-[0.16em] text-steel';
 const BUTTON_CLASS =
   'inline-flex min-h-11 shrink-0 items-center justify-center border border-white/15 bg-carbon-2 px-4 font-display text-sm font-bold uppercase tracking-[0.12em] text-bone transition-colors hover:border-signal hover:text-signal focus-visible:border-signal';
 
-function parsePriceInput(raw: string): number | null {
-  const trimmed = raw.trim();
-  if (!/^\d+$/.test(trimmed)) return null;
-  const value = Number(trimmed);
-  return Number.isSafeInteger(value) ? value : null;
+/**
+ * Price range filter is hidden for now. URL price bounds are ignored here while
+ * the matching logic stays in lib/catalog.ts for re-enabling later.
+ */
+function withoutPriceRange(next: CatalogQuery): CatalogQuery {
+  return { ...next, minPrice: null, maxPrice: null };
 }
 
 function SelectShell({ children }: { children: ReactNode }) {
@@ -93,21 +89,13 @@ function LedgerNote({
 
 export function ProductGrid({ products }: { products: Product[] }) {
   const [query, setQuery] = useState<CatalogQuery>(DEFAULT_QUERY);
-  const [priceDraft, setPriceDraft] = useState({ min: '', max: '' });
 
   useEffect(() => {
-    const apply = () => setQuery(parseCatalogQuery(window.location.search));
+    const apply = () => setQuery(withoutPriceRange(parseCatalogQuery(window.location.search)));
     apply();
     window.addEventListener('popstate', apply);
     return () => window.removeEventListener('popstate', apply);
   }, []);
-
-  useEffect(() => {
-    setPriceDraft({
-      min: query.minPrice == null ? '' : String(query.minPrice),
-      max: query.maxPrice == null ? '' : String(query.maxPrice),
-    });
-  }, [query.minPrice, query.maxPrice]);
 
   const counts = useMemo(() => {
     const result: Record<CatalogCategory, number> = {
@@ -124,16 +112,14 @@ export function ProductGrid({ products }: { products: Product[] }) {
   const page = useMemo(() => getCatalogPage(products, query), [products, query]);
 
   const update = (patch: Partial<CatalogQuery>, scrollToGrid = false) => {
-    const raw: CatalogQuery = {
+    const candidate: CatalogQuery = {
       category: patch.category ?? query.category,
       status: patch.status ?? query.status,
-      minPrice: patch.minPrice !== undefined ? patch.minPrice : query.minPrice,
-      maxPrice: patch.maxPrice !== undefined ? patch.maxPrice : query.maxPrice,
+      minPrice: null,
+      maxPrice: null,
       sort: patch.sort ?? query.sort,
       page: patch.page ?? 1,
     };
-    const range = normalizePriceRange(raw.minPrice, raw.maxPrice);
-    const candidate: CatalogQuery = { ...raw, ...range };
     const clampedPage = getCatalogPage(products, candidate).page;
     const next: CatalogQuery = { ...candidate, page: clampedPage };
 
@@ -153,18 +139,8 @@ export function ProductGrid({ products }: { products: Product[] }) {
   };
 
   const resetFilters = () => {
-    setPriceDraft({ min: '', max: '' });
     setQuery(DEFAULT_QUERY);
     window.history.pushState(null, '', `${window.location.pathname}#products`);
-  };
-
-  const applyPrice = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    update({
-      minPrice: parsePriceInput(priceDraft.min),
-      maxPrice: parsePriceInput(priceDraft.max),
-      page: 1,
-    });
   };
 
   if (products.length === 0) {
@@ -188,11 +164,7 @@ export function ProductGrid({ products }: { products: Product[] }) {
 
   const allComingSoon = products.every((product) => product.status === 'coming_soon');
   const hasActiveFilters =
-    query.category !== 'all' ||
-    query.status !== 'all' ||
-    query.minPrice != null ||
-    query.maxPrice != null ||
-    query.sort !== DEFAULT_CATALOG_SORT;
+    query.category !== 'all' || query.status !== 'all' || query.sort !== DEFAULT_CATALOG_SORT;
   const rangeText =
     page.totalItems === 0
       ? 'Showing 0 of 0 products'
@@ -266,60 +238,6 @@ export function ProductGrid({ products }: { products: Product[] }) {
             </SelectShell>
           </div>
 
-          <form
-            onSubmit={applyPrice}
-            noValidate
-            className="col-span-2 flex min-w-0 flex-col gap-1 sm:col-span-1"
-          >
-            <p id="catalog-price-label" className={LABEL_CLASS}>
-              Price (IDR)
-            </p>
-            <div
-              role="group"
-              aria-labelledby="catalog-price-label"
-              className="flex items-end gap-2"
-            >
-              <div className="flex min-w-0 flex-1 flex-col gap-1 sm:w-32 sm:flex-none">
-                <label htmlFor="catalog-price-min" className={SMALL_LABEL_CLASS}>
-                  Min
-                </label>
-                <input
-                  id="catalog-price-min"
-                  type="number"
-                  min="0"
-                  step="1000"
-                  inputMode="numeric"
-                  placeholder="Any"
-                  value={priceDraft.min}
-                  onChange={(event) =>
-                    setPriceDraft((draft) => ({ ...draft, min: event.target.value }))
-                  }
-                  className={INPUT_CLASS}
-                />
-              </div>
-              <div className="flex min-w-0 flex-1 flex-col gap-1 sm:w-32 sm:flex-none">
-                <label htmlFor="catalog-price-max" className={SMALL_LABEL_CLASS}>
-                  Max
-                </label>
-                <input
-                  id="catalog-price-max"
-                  type="number"
-                  min="0"
-                  step="1000"
-                  inputMode="numeric"
-                  placeholder="Any"
-                  value={priceDraft.max}
-                  onChange={(event) =>
-                    setPriceDraft((draft) => ({ ...draft, max: event.target.value }))
-                  }
-                  className={INPUT_CLASS}
-                />
-              </div>
-              <button type="submit" className={BUTTON_CLASS}>
-                Apply
-              </button>
-            </div>
-          </form>
         </div>
       </div>
 

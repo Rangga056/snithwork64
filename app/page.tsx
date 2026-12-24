@@ -10,9 +10,9 @@ import { Reveal } from '@/components/Reveal';
 import { Snowfall } from '@/components/Snowfall';
 import { getProducts, getSiteSettings } from '@/lib/content';
 
-const homeTitle = 'Snithwork64 | 1:64 Parts, Accessories, Decals & Figures';
+const homeTitle = 'Snithwork64 | Parts, Accessories, Decals & Figures';
 const siteDescription =
-  'Browse 1:64 scale parts, accessories, decals, and figures from Snithwork64. Open any product for photos, details, and direct WhatsApp orders.';
+  'Browse parts, accessories, decals, and figures from Snithwork64. Open any product for photos, details, and direct WhatsApp orders.';
 
 export const metadata: Metadata = {
   title: { absolute: homeTitle },
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
         url: '/brand/og-card.png',
         width: 1200,
         height: 630,
-        alt: 'Snithwork64: 1:64 parts, accessories, decals, and figures',
+        alt: 'Snithwork64: parts, accessories, decals, and figures',
       },
     ],
   },
@@ -121,18 +121,17 @@ export default async function HomePage() {
                 <div className="max-w-2xl">
                   <p className="flex items-center gap-3 text-sm font-medium text-steel">
                     <span aria-hidden="true" className="slash-mark" />
-                    Catalog · 1:64 scale
+                    {site.copy.catalogEyebrow}
                   </p>
                   <h2
                     id="products-title"
                     className="mt-3 font-display text-5xl font-bold uppercase leading-[0.88] tracking-tight text-bone sm:text-6xl"
                   >
-                    Parts, accessories, decals, and figures.
+                    {site.copy.catalogTitle}
                   </h2>
                 </div>
                 <p className="max-w-sm text-sm leading-relaxed text-steel md:text-right">
-                  Browse by category. Open any product for photos, specs, and a WhatsApp order
-                  line.
+                  {site.copy.catalogIntro}
                 </p>
               </div>
             </Reveal>

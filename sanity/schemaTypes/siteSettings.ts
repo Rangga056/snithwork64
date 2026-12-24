@@ -1,4 +1,5 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
+import { ValueInput } from '../components/ValueInput';
 import { ColorInput } from '../components/ColorInput';
 
 export const siteSettings = defineType({
@@ -10,17 +11,20 @@ export const siteSettings = defineType({
       name: 'marqueeTexts',
       title: 'Scrolling ticker lines',
       type: 'array',
-      of: [defineArrayMember({ type: 'string' })],
+      initialValue: ['Small Details Matter', 'Parts', 'Accessories', 'Decals', 'Figures', 'Snithwork64'],
+      of: [defineArrayMember({ type: 'string', title: 'Ticker line', components: { input: ValueInput } })],
       validation: (Rule) => Rule.min(1).required(),
     }),
     defineField({
       name: 'heroHeadline',
+      components: { input: ValueInput },
       title: 'Hero headline',
       type: 'string',
       validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: 'heroSubheadline',
+      components: { input: ValueInput },
       title: 'Hero subheadline',
       type: 'text',
       rows: 3,
@@ -45,12 +49,14 @@ export const siteSettings = defineType({
             }),
             defineField({
               name: 'alt',
+              components: { input: ValueInput },
               title: 'Alt text',
               type: 'string',
               validation: (Rule) => Rule.required(),
             }),
             defineField({
               name: 'caption',
+              components: { input: ValueInput },
               title: 'Caption',
               type: 'string',
               description: 'Optional line shown under the slide.',
@@ -73,6 +79,7 @@ export const siteSettings = defineType({
           name: 'secondary',
           title: 'Convert IDR prices to',
           type: 'string',
+          initialValue: 'USD',
           options: {
             layout: 'radio',
             list: [{ title: 'US Dollar (USD)', value: 'USD' }],
@@ -91,6 +98,7 @@ export const siteSettings = defineType({
       fields: [
         defineField({
           name: 'whatsappNumber',
+          components: { input: ValueInput },
           title: 'WhatsApp number',
           type: 'string',
           initialValue: '6285878698151',
@@ -103,6 +111,7 @@ export const siteSettings = defineType({
         }),
         defineField({
           name: 'facebook',
+          components: { input: ValueInput },
           title: 'Facebook URL',
           type: 'url',
           initialValue: 'https://www.facebook.com/share/1FERfSNG6b/?mibextid=wwXIfr',
@@ -110,6 +119,7 @@ export const siteSettings = defineType({
         }),
         defineField({
           name: 'instagram',
+          components: { input: ValueInput },
           title: 'Instagram URL',
           type: 'url',
           initialValue: 'https://www.instagram.com/snithwork/',
@@ -117,6 +127,7 @@ export const siteSettings = defineType({
         }),
         defineField({
           name: 'tiktok',
+          components: { input: ValueInput },
           title: 'TikTok URL',
           type: 'url',
           initialValue: 'https://www.tiktok.com/@voghx1',
@@ -124,10 +135,103 @@ export const siteSettings = defineType({
         }),
         defineField({
           name: 'shopee',
+          components: { input: ValueInput },
           title: 'Shopee URL',
           type: 'url',
           initialValue: 'https://id.shp.ee/S8F1N3FS',
           validation: (Rule) => Rule.uri({ scheme: ['http', 'https'] }),
+        }),
+      ],
+    }),
+    defineField({
+      name: 'copy',
+      title: 'Page copy',
+      type: 'object',
+      description:
+        'Editable section headings, eyebrows, buttons, and notes for the home page. Leave a field empty to use the built-in default.',
+      options: { collapsible: true, collapsed: true },
+      fields: [
+        defineField({
+          name: 'heroEyebrow',
+          components: { input: ValueInput },
+          title: 'Hero eyebrow',
+          type: 'string',
+          initialValue: 'Part · Accessories · Decal · Figure',
+          description: 'Small line above the hero headline.',
+        }),
+        defineField({
+          name: 'heroPrimaryCta',
+          components: { input: ValueInput },
+          title: 'Hero primary button',
+          type: 'string',
+          initialValue: 'Browse products',
+        }),
+        defineField({
+          name: 'heroSecondaryCta',
+          components: { input: ValueInput },
+          title: 'Hero secondary button',
+          type: 'string',
+          initialValue: 'Chat on WhatsApp',
+        }),
+        defineField({
+          name: 'heroNote',
+          components: { input: ValueInput },
+          title: 'Hero note',
+          type: 'string',
+          initialValue: 'Orders and product questions are handled through WhatsApp.',
+        }),
+        defineField({
+          name: 'catalogEyebrow',
+          components: { input: ValueInput },
+          title: 'Catalog eyebrow',
+          type: 'string',
+          initialValue: 'Catalog',
+        }),
+        defineField({
+          name: 'catalogTitle',
+          components: { input: ValueInput },
+          title: 'Catalog heading',
+          type: 'string',
+          initialValue: 'Parts, accessories, decals, and figures.',
+        }),
+        defineField({
+          name: 'catalogIntro',
+          components: { input: ValueInput },
+          title: 'Catalog intro line',
+          type: 'text',
+          rows: 2,
+          initialValue:
+            'Browse by category. Open any product for photos, specs, and a WhatsApp order line.',
+        }),
+        defineField({
+          name: 'contactEyebrow',
+          components: { input: ValueInput },
+          title: 'Contact eyebrow',
+          type: 'string',
+          initialValue: 'Contact',
+        }),
+        defineField({
+          name: 'contactTitle',
+          components: { input: ValueInput },
+          title: 'Contact heading',
+          type: 'string',
+          initialValue: 'Ask about any part, decal, or figure.',
+        }),
+        defineField({
+          name: 'contactBody',
+          components: { input: ValueInput },
+          title: 'Contact paragraph',
+          type: 'text',
+          rows: 3,
+          initialValue:
+            'Send us the product name or what you are looking for. We reply on WhatsApp with availability and pricing, and you can also find us on our other channels.',
+        }),
+        defineField({
+          name: 'contactCta',
+          components: { input: ValueInput },
+          title: 'Contact button',
+          type: 'string',
+          initialValue: 'Chat on WhatsApp',
         }),
       ],
     }),
@@ -179,6 +283,7 @@ export const siteSettings = defineType({
     }),
     defineField({
       name: 'footerText',
+      components: { input: ValueInput },
       title: 'Footer line',
       type: 'string',
     }),

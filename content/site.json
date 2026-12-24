@@ -5,9 +5,22 @@
     { "label": "Products", "href": "/#products" },
     { "label": "Contact", "href": "/#contact" }
   ],
-  "marqueeTexts": ["Small Details Matter", "Parts", "Accessories", "Decals", "Figures", "1:64 Scale"],
+  "marqueeTexts": ["Small Details Matter", "Parts", "Accessories", "Decals", "Figures", "Snithwork64"],
   "heroHeadline": "Small Details Matter.",
-  "heroSubheadline": "1:64 parts, accessories, decals, and figures. Message us on WhatsApp for availability, pricing, and orders.",
+  "heroSubheadline": "Parts, accessories, decals, and figures. Message us on WhatsApp for availability, pricing, and orders.",
+  "copy": {
+    "heroEyebrow": "Part · Accessories · Decal · Figure",
+    "heroPrimaryCta": "Browse products",
+    "heroSecondaryCta": "Chat on WhatsApp",
+    "heroNote": "Orders and product questions are handled through WhatsApp.",
+    "catalogEyebrow": "Catalog",
+    "catalogTitle": "Parts, accessories, decals, and figures.",
+    "catalogIntro": "Browse by category. Open any product for photos, specs, and a WhatsApp order line.",
+    "contactEyebrow": "Contact",
+    "contactTitle": "Ask about any part, decal, or figure.",
+    "contactBody": "Send us the product name or what you are looking for. We reply on WhatsApp with availability and pricing, and you can also find us on our other channels.",
+    "contactCta": "Chat on WhatsApp"
+  },
   "heroSlides": [
     { "src": "/hero/slide-1.svg", "alt": "Hero image 1 placeholder", "caption": "Parts", "width": 1600, "height": 1000 },
     { "src": "/hero/slide-2.svg", "alt": "Hero image 2 placeholder", "caption": "Figures", "width": 1600, "height": 1000 },

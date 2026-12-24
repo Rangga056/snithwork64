@@ -32,5 +32,18 @@ export const SITE_SETTINGS_QUERY = `*[_type == "siteSettings"][0]{
   "currencySecondary": currency.secondary,
   "contact": contact{ whatsappNumber, facebook, instagram, tiktok, shopee },
   "theme": theme{ primary, secondary, accent },
+  "copy": copy{
+    heroEyebrow,
+    heroPrimaryCta,
+    heroSecondaryCta,
+    heroNote,
+    catalogEyebrow,
+    catalogTitle,
+    catalogIntro,
+    contactEyebrow,
+    contactTitle,
+    contactBody,
+    contactCta
+  },
   footerText
 }`;

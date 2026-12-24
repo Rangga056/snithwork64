@@ -55,6 +55,20 @@ export interface ThemePalette {
   accent: string;
 }
 
+export interface SiteCopy {
+  heroEyebrow: string;
+  heroPrimaryCta: string;
+  heroSecondaryCta: string;
+  heroNote: string;
+  catalogEyebrow: string;
+  catalogTitle: string;
+  catalogIntro: string;
+  contactEyebrow: string;
+  contactTitle: string;
+  contactBody: string;
+  contactCta: string;
+}
+
 export interface SiteSettings {
   brandName: string;
   tagline: string;
@@ -64,6 +78,7 @@ export interface SiteSettings {
   heroSubheadline: string;
   heroSlides: HeroSlide[];
   theme: ThemePalette;
+  copy: SiteCopy;
   currency: {
     base: 'IDR';
     secondary: 'USD' | null;

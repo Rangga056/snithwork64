@@ -14,7 +14,7 @@ export function Hero({ site }: { site: SiteSettings }) {
       <div className="max-w-3xl">
         <p className="flex items-center gap-3 text-sm font-medium text-steel">
           <span aria-hidden="true" className="slash-mark" />
-          1:64 scale · Part · Accessories · Decal · Figure
+          {site.copy.heroEyebrow}
         </p>
 
         <h1
@@ -30,7 +30,7 @@ export function Hero({ site }: { site: SiteSettings }) {
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
           <a href="#products" className="btn btn-signal">
-            Browse products
+            {site.copy.heroPrimaryCta}
           </a>
           <a
             href={waHref}
@@ -38,13 +38,11 @@ export function Hero({ site }: { site: SiteSettings }) {
             rel="noopener noreferrer"
             className="btn btn-line"
           >
-            Chat on WhatsApp
+            {site.copy.heroSecondaryCta}
           </a>
         </div>
 
-        <p className="mt-6 text-sm text-steel">
-          Orders and product questions are handled through WhatsApp.
-        </p>
+        <p className="mt-6 text-sm text-steel">{site.copy.heroNote}</p>
       </div>
     </HeroCarousel>
   );

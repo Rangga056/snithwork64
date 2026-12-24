@@ -23,9 +23,9 @@ const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://snithwork64.vercel
   /\/+$/,
   '',
 );
-const defaultTitle = 'Snithwork64 | 1:64 Parts, Accessories, Decals & Figures';
+const defaultTitle = 'Snithwork64 | Parts, Accessories, Decals & Figures';
 const description =
-  'Browse 1:64 scale parts, accessories, decals, and figures from Snithwork64. Open any product for photos, details, and direct WhatsApp orders.';
+  'Browse parts, accessories, decals, and figures from Snithwork64. Open any product for photos, details, and direct WhatsApp orders.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -62,7 +62,7 @@ export const metadata: Metadata = {
         url: '/brand/og-card.png',
         width: 1200,
         height: 630,
-        alt: 'Snithwork64: 1:64 parts, accessories, decals, and figures',
+        alt: 'Snithwork64: parts, accessories, decals, and figures',
       },
     ],
   },

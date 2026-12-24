@@ -202,6 +202,14 @@ test('local content files pass validation', () => {
   assert.equal(validateSite({ ...site, contact: { ...site.contact, whatsappNumber: '0858 7869 8151' } }, 'test').contact.whatsappNumber, '6285878698151');
 
   assert.equal(validateSite(site, 'content/site.json').theme.accent, '#FFB000');
+  assert.equal(validateSite(site, 'content/site.json').copy.heroEyebrow, 'Part · Accessories · Decal · Figure');
+  const noCopy = { ...site };
+  delete noCopy.copy;
+  assert.equal(validateSite(noCopy, 'test').copy.catalogEyebrow, 'Catalog');
+  assert.throws(
+    () => validateSite({ ...site, copy: { ...site.copy, heroEyebrow: '  ' } }, 'test'),
+    /copy\.heroEyebrow/,
+  );
   const noTheme = { ...site };
   delete noTheme.theme;
   assert.equal(validateSite(noTheme, 'test').theme.accent, DEFAULT_THEME.accent);

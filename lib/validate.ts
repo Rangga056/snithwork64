@@ -1,7 +1,8 @@
-import type { HeroSlide, NavItem, Product, ProductImage, ProductStatus, SiteSettings, ThemePalette } from './types.ts';
+import type { HeroSlide, NavItem, Product, ProductImage, ProductStatus, SiteCopy, SiteSettings, ThemePalette } from './types.ts';
 import { PRODUCT_STATUSES } from './types.ts';
 import { isCategorySlug } from './categories.ts';
 import { DEFAULT_THEME, THEME_KEYS, isHexColor } from './theme.ts';
+import { DEFAULT_COPY, COPY_KEYS } from './copy.ts';
 import { normalizeWhatsAppNumber } from './whatsapp.ts';
 
 type Dict = Record<string, unknown>;
@@ -238,6 +239,17 @@ export function validateSite(raw: unknown, source: string): SiteSettings {
     }
   }
 
+  const copy: SiteCopy = { ...DEFAULT_COPY };
+  if (raw.copy !== undefined && raw.copy !== null) {
+    if (!isObject(raw.copy)) fail('site', source, 'copy must be an object');
+    for (const key of COPY_KEYS) {
+      const value = raw.copy[key];
+      if (value !== undefined && value !== null) {
+        copy[key] = nonEmptyString(value, 'site', source, `copy.${key}`);
+      }
+    }
+  }
+
   return {
     brandName,
     tagline: raw.tagline,
@@ -247,6 +259,7 @@ export function validateSite(raw: unknown, source: string): SiteSettings {
     heroSubheadline,
     heroSlides,
     theme,
+    copy,
     currency: { base: 'IDR', secondary: secondary === 'USD' ? 'USD' : null },
     contact,
     footerText: raw.footerText,

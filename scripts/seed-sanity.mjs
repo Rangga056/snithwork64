@@ -150,6 +150,7 @@ async function main() {
       caption: slide.caption,
     })),
     currency: { secondary: 'USD' },
+    copy: site.copy,
     contact: {
       whatsappNumber: site.contact.whatsappNumber,
       facebook: site.contact.facebook,
@@ -171,7 +172,7 @@ async function main() {
     name: data.name,
     slug: { _type: 'slug', current: data.slug },
     category: data.category,
-    scale: data.scale ?? '1:64',
+    ...(data.scale ? { scale: data.scale } : {}),
     status: data.status,
     ...(data.priceIdr != null ? { priceIdr: data.priceIdr } : {}),
     images: productAssets[data.category].map((assetId, index) => ({
