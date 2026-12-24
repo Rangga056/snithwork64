@@ -45,7 +45,7 @@ Product fields:
 
 ### Catalog filter, sort, and pagination
 
-The home catalog shows 8 products per page and keeps its state in the URL so links and browser Back work:
+The home catalog shows 9 products per page (3 columns by 3 rows from `md` up, 2 columns on smaller screens) and keeps its state in the URL so links and browser Back work:
 
 - `category`: `part`, `accessories`, `decal`, or `figure` (omit for all). Shown as the Parts index rail.
 - `status`: `ready`, `preorder`, `coming_soon`, or `sold` (omit for all availability).
@@ -53,7 +53,9 @@ The home catalog shows 8 products per page and keeps its state in the URL so lin
 - `sort`: `newest` (default; newest added, Sanity `_createdAt`), `updated` (recently updated, Sanity `_updatedAt`, then `_createdAt`), `recommended` (flagged products first), `name-asc`, `name-desc`, `price-asc`, or `price-desc`. Price sorts keep products without a price at the end.
 - `page`: page number, for example `/?status=ready&sort=price-asc&page=2#products`.
 
-All filters combine with AND. Changing any filter or sort returns to page 1, and a `Reset filters` button appears whenever something differs from the defaults. Pagination shows numbered pages with ellipsis gaps, Previous/Next buttons (disabled at the ends), and a live range such as `Showing 9-12 of 12 products`. Invalid params fall back to defaults.
+All filters combine with AND. Changing any filter or sort returns to page 1, and a `Reset filters` button appears whenever something differs from the defaults. Pagination shows numbered pages with ellipsis gaps, Previous/Next buttons (disabled at the ends), and a live range such as `Showing 1-9 of 12 products` or `Showing 10-12 of 12 products`. Invalid params fall back to defaults.
+
+Product page gallery: thumbnails stay in one horizontal row with Previous/Next arrows, click-to-select and mouse drag-to-scroll; touch uses native horizontal panning. The `Full size` button on the main photo opens a centered modal sized to the active image's aspect ratio (never larger than 90vh or the viewport width). Inside the modal: Escape closes, ArrowLeft/ArrowRight change photo, Tab is trapped, body scroll is locked, and focus returns to the opener. Open it on the product page with the `Full size` button.
 
 Sample data: 12 placeholder products (3 per category), all `coming_soon`, no prices. Replace them via the CMS or edit the JSON by hand.
 
@@ -201,12 +203,15 @@ All order and question CTAs open `https://wa.me/6285878698151` with a pre-filled
 - Verification: `public/google3d3188c983275d26.html` is served at `/google3d3188c983275d26.html`, and the meta tag `google-site-verification` is set in `app/layout.tsx` (`fT-00BBi_MPf6xCfLtVDbET3LNw_5ZH393qYrwwprDE`). Google Search Console can verify either the HTML file or the meta tag.
 - Metadata: home and product pages set their own title, description, canonical URL, Open Graph, and Twitter tags. The default share image is `public/brand/og-card.png` (1200x630); product pages use the first Sanity photo when available. Set `NEXT_PUBLIC_SITE_URL=https://snithwork64.vercel.app` so canonicals and schema URLs are absolute.
 - Structured data: home emits `Organization` and `WebSite` JSON-LD (socials from Sanity, WhatsApp contact point). Product pages emit `Product` JSON-LD (name, images, description, brand, SKU, and `Offer` in IDR with availability when a price exists; offers are omitted while a price is unlisted) plus `BreadcrumbList`.
-- `app/sitemap.ts` serves `/sitemap.xml` with the home page and every product URL; `app/robots.ts` serves `/robots.txt` allowing everything except `/studio` and pointing at the sitemap. Both rebuild on publish.
-- After deploying, add the property in Google Search Console and submit `https://snithwork64.vercel.app/sitemap.xml`.
+- Titles and brand: root title `Snithwork64 | 1:64 Parts, Accessories, Decals & Figures`, template `%s | Snithwork64`, product titles `<Product> | <Category> | Snithwork64`; `applicationName`, `og:site_name`, Organization/WebSite schema name use `Snithwork64` with `alternateName: snithwork64`.
+- Icons and manifest: static files in `public/` (`favicon.ico` with 16/32/48/64/128/256 sizes, `favicon-48x48.png`, `favicon-96x96.png`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` 180px) are linked explicitly in `app/layout.tsx`; `app/manifest.ts` serves `/manifest.webmanifest`. They replace the old `app/icon.png` and `app/apple-icon.png` so Google gets predictable static URLs.
+- Structured data uses the 512px icon as the Organization logo and the 1200x630 `og-card.png` for social images.
+- `app/sitemap.ts` serves `/sitemap.xml` with the home page and every product URL (product `lastmod` uses `updatedAt ?? createdAt`); `app/robots.ts` serves `/robots.txt` allowing everything except `/studio` and pointing at the sitemap. Both rebuild on publish.
+- After deploying, open Google Search Console, submit `https://snithwork64.vercel.app/sitemap.xml`, and use URL Inspection -> Request indexing for the home page and key products. Favicon and site-name changes can take days to appear in results; rank position is not guaranteed by on-page changes.
 
 ## Placeholder assets
 
-`node scripts/generate-placeholders.mjs` regenerates the 3 hero slide SVGs and 8 product placeholder SVGs. All are clearly labeled as placeholders and can be deleted once real photos exist. Brand assets are in `public/brand/`: `backdrop.png` (owner-supplied), `logo.webp` (original logo), and `logo-christmas.webp` (current active logo with Santa hat, cropped from the owner-supplied 928x1112 asset). `components/BrandLogo.tsx` points at the Christmas logo; change its `src` back to `/brand/logo.webp` and adjust the crop wrapper to revert after the holidays. `app/icon.png` (512px favicon) and `app/apple-icon.png` (180px) are generated from the Christmas logo composed on the carbon background; replace those files to change the icon.
+`node scripts/generate-placeholders.mjs` regenerates the 3 hero slide SVGs and 8 product placeholder SVGs. All are clearly labeled as placeholders and can be deleted once real photos exist. Brand assets are in `public/brand/`: `backdrop.png` (owner-supplied), `logo.webp` (original logo), and `logo-christmas.webp` (current active logo with Santa hat, cropped from the owner-supplied 928x1112 asset). `components/BrandLogo.tsx` points at the Christmas logo; change its `src` back to `/brand/logo.webp` and adjust the crop wrapper to revert after the holidays. Static icons in `public/` (`favicon.ico`, `favicon-48x48.png`, `favicon-96x96.png`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`) are generated from the Christmas logo composed on the carbon background; replace those files to change the icon.
 
 ## Structure
 

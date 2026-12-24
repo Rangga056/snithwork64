@@ -38,27 +38,30 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const first = product.images[0];
   const description =
     product.description[0] ??
-    `${product.name} from the snithwork64 ${category.label.toLowerCase()} catalog.`;
+    `${product.name} from the Snithwork64 ${category.label.toLowerCase()} catalog.`;
   const ogImage =
     first && !first.src.endsWith('.svg')
       ? { url: first.src, alt: first.alt, width: first.width ?? 1200, height: first.height ?? 900 }
-      : { url: '/brand/og-card.png', width: 1200, height: 630, alt: 'snithwork64: 1:64 parts, accessories, decals, and figures' };
+      : { url: '/brand/og-card.png', width: 1200, height: 630, alt: 'Snithwork64: 1:64 parts, accessories, decals, and figures' };
+  const title = `${product.name} | ${category.label}`;
 
   return {
-    title: `${product.name} (${category.label})`,
+    title,
     description,
     alternates: { canonical: `/products/${product.slug}` },
     robots: { index: true, follow: true },
     openGraph: {
       type: 'website',
-      title: `${product.name} | snithwork64`,
+      siteName: 'Snithwork64',
+      locale: 'en_US',
+      title,
       description,
       url: `/products/${product.slug}`,
       images: [ogImage],
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${product.name} | snithwork64`,
+      title,
       description,
       images: [ogImage.url],
     },
@@ -115,11 +118,11 @@ export default async function ProductPage({ params }: PageProps) {
     name: product.name,
     description:
       product.description.join(' ') ||
-      `${product.name} from the snithwork64 ${category.label.toLowerCase()} catalog.`,
+      `${product.name} from the Snithwork64 ${category.label.toLowerCase()} catalog.`,
     sku: product.slug,
     category: category.label,
     url: productUrl,
-    brand: { '@type': 'Brand', name: 'snithwork64' },
+    brand: { '@type': 'Brand', name: 'Snithwork64' },
     image:
       product.images.length > 0
         ? product.images.map((image) =>

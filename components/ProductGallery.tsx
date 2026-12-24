@@ -1,10 +1,17 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
+import { createPortal } from 'react-dom';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import type { ProductImage } from '@/lib/types';
-import { ChevronLeftIcon, ChevronRightIcon } from './icons';
+import { ChevronLeftIcon, ChevronRightIcon, CloseIcon, ExpandIcon } from './icons';
 
 type DragState = {
   pointerId: number;
@@ -15,10 +22,14 @@ type DragState = {
 
 export function ProductGallery({ images, name }: { images: ProductImage[]; name: string }) {
   const [active, setActive] = useState(0);
+  const [open, setOpen] = useState(false);
   const railRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<DragState | null>(null);
   const dragMovedRef = useRef(false);
   const [dragging, setDragging] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const reduced = usePrefersReducedMotion();
 
   const current = images.length > 0 ? Math.min(active, images.length - 1) : 0;
@@ -33,6 +44,63 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
     const left = thumb.offsetLeft - (rail.clientWidth - thumb.clientWidth) / 2;
     rail.scrollTo({ left: Math.max(0, left), behavior: reduced ? 'auto' : 'smooth' });
   }, [current, reduced]);
+
+  // Lock body scroll, focus the close button on open, and restore both on close/unmount.
+  useEffect(() => {
+    if (!open) return;
+    const trigger = triggerRef.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeRef.current?.focus();
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      if (trigger?.isConnected) trigger.focus();
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setOpen(false);
+        return;
+      }
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        if (images.length < 2) return;
+        setActive((prev) => {
+          const index = Math.min(prev, images.length - 1);
+          const next = event.key === 'ArrowLeft' ? index - 1 : index + 1;
+          return Math.max(0, Math.min(images.length - 1, next));
+        });
+        return;
+      }
+      if (event.key === 'Tab') {
+        const root = dialogRef.current;
+        if (!root) return;
+        const focusable = Array.from(root.querySelectorAll<HTMLElement>('button:not([disabled])'));
+        if (focusable.length === 0) {
+          event.preventDefault();
+          return;
+        }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const focused = document.activeElement;
+        if (event.shiftKey) {
+          if (focused === first || !root.contains(focused)) {
+            event.preventDefault();
+            last.focus();
+          }
+        } else if (focused === last || !root.contains(focused)) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [open, images.length]);
 
   if (images.length === 0) {
     return (
@@ -133,6 +201,17 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
             <span className="slash-mark h-2.5" />
             {label(current + 1)} / {label(images.length)}
           </span>
+
+          <button
+            ref={triggerRef}
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-label="Open full-size photo"
+            className="absolute right-3 top-3 z-10 inline-flex h-11 min-w-11 items-center justify-center gap-2 border border-white/15 bg-carbon/85 px-3 font-display text-xs font-bold uppercase tracking-[0.14em] text-bone transition-colors hover:border-signal hover:text-signal motion-reduce:transition-none"
+          >
+            <ExpandIcon width={16} height={16} />
+            <span className="hidden sm:inline">Full size</span>
+          </button>
         </div>
       </div>
 
@@ -219,6 +298,106 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
       <p className="mt-3 text-xs text-steel" aria-live="polite">
         Photo {current + 1} of {images.length}
       </p>
+
+      {open &&
+        typeof document !== 'undefined' &&
+        (() => {
+          const image = images[current];
+          const imageWidth = image.width ?? 1200;
+          const imageHeight = image.height ?? 900;
+          const aspect = imageWidth / imageHeight;
+          const dialogStyle: CSSProperties = {
+            width: `min(${imageWidth}px, max(240px, calc((90vh - 8.25rem) * ${aspect})), calc(100vw - 2rem))`,
+          };
+
+          return createPortal(
+            <div
+              role="presentation"
+              className="fixed inset-0 z-[100] flex items-center justify-center bg-carbon/80 p-4 sm:p-6"
+              onClick={(event) => {
+                if (event.target === event.currentTarget) setOpen(false);
+              }}
+            >
+              <div
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label={`${name} photo ${current + 1} of ${images.length}, full size`}
+                style={dialogStyle}
+                className="flex max-h-[90vh] flex-col overflow-hidden border border-white/20 bg-carbon-2"
+              >
+                <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 px-3 py-2 sm:px-4">
+                  <p className="min-w-0 truncate font-display text-xs font-bold uppercase tracking-[0.16em] text-bone">
+                    {name}
+                  </p>
+                  <button
+                    ref={closeRef}
+                    type="button"
+                    onClick={() => setOpen(false)}
+                    aria-label="Close full-size photo"
+                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-white/15 bg-carbon/85 text-bone transition-colors hover:border-signal hover:text-signal motion-reduce:transition-none"
+                  >
+                    <CloseIcon width={18} height={18} />
+                  </button>
+                </div>
+
+                <div
+                  className="relative w-full shrink-0 bg-carbon"
+                  style={{ aspectRatio: `${imageWidth} / ${imageHeight}` }}
+                >
+                  <Image
+                    src={image.src}
+                    alt={image.alt}
+                    fill
+                    sizes="100vw"
+                    className="object-contain"
+                  />
+                </div>
+
+              <div className="flex shrink-0 items-center justify-between gap-2 border-t border-white/10 px-3 py-2 sm:gap-3 sm:px-4">
+                {images.length > 1 ? (
+                  <button
+                    type="button"
+                    onClick={() => setActive(Math.max(0, current - 1))}
+                    disabled={current === 0}
+                    aria-label="Previous photo"
+                    className={arrowClass}
+                  >
+                    <ChevronLeftIcon width={18} height={18} />
+                  </button>
+                ) : (
+                  <span aria-hidden="true" className="h-11 w-11 shrink-0" />
+                )}
+
+                <div className="min-w-0 flex-1 text-center">
+                  <p
+                    className="font-display text-xs font-bold uppercase tracking-[0.16em] text-bone"
+                    aria-live="polite"
+                  >
+                    Photo {current + 1} of {images.length}
+                  </p>
+                  <p className="mt-0.5 line-clamp-2 text-xs text-steel">{images[current].alt}</p>
+                </div>
+
+                {images.length > 1 ? (
+                  <button
+                    type="button"
+                    onClick={() => setActive(Math.min(images.length - 1, current + 1))}
+                    disabled={current === images.length - 1}
+                    aria-label="Next photo"
+                    className={arrowClass}
+                  >
+                    <ChevronRightIcon width={18} height={18} />
+                  </button>
+                ) : (
+                  <span aria-hidden="true" className="h-11 w-11 shrink-0" />
+                )}
+              </div>
+            </div>
+          </div>,
+          document.body,
+        );
+        })()}
     </div>
   );
 }

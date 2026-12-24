@@ -10,33 +10,34 @@ import { Reveal } from '@/components/Reveal';
 import { Snowfall } from '@/components/Snowfall';
 import { getProducts, getSiteSettings } from '@/lib/content';
 
+const homeTitle = 'Snithwork64 | 1:64 Parts, Accessories, Decals & Figures';
 const siteDescription =
-  'Browse 1:64 scale parts, accessories, decals, and figures from snithwork64. Open any product for details and order directly through WhatsApp.';
+  'Browse 1:64 scale parts, accessories, decals, and figures from Snithwork64. Open any product for photos, details, and direct WhatsApp orders.';
 
 export const metadata: Metadata = {
-  title: { absolute: 'snithwork64 | 1:64 Parts, Accessories, Decals & Figures' },
+  title: { absolute: homeTitle },
   description: siteDescription,
   alternates: { canonical: '/' },
   robots: { index: true, follow: true },
   openGraph: {
     type: 'website',
     url: '/',
-    siteName: 'snithwork64',
+    siteName: 'Snithwork64',
     locale: 'en_US',
-    title: 'snithwork64 | 1:64 Parts, Accessories, Decals & Figures',
+    title: homeTitle,
     description: siteDescription,
     images: [
       {
         url: '/brand/og-card.png',
         width: 1200,
         height: 630,
-        alt: 'snithwork64: 1:64 parts, accessories, decals, and figures',
+        alt: 'Snithwork64: 1:64 parts, accessories, decals, and figures',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'snithwork64 | 1:64 Parts, Accessories, Decals & Figures',
+    title: homeTitle,
     description: siteDescription,
     images: ['/brand/og-card.png'],
   },
@@ -55,9 +56,16 @@ export default async function HomePage() {
       {
         '@type': 'Organization',
         '@id': `${baseUrl}/#organization`,
-        name: site.brandName,
+        name: 'Snithwork64',
+        alternateName: 'snithwork64',
         url: `${baseUrl}/`,
-        logo: `${baseUrl}/brand/logo-christmas.webp`,
+        logo: {
+          '@type': 'ImageObject',
+          url: `${baseUrl}/icon-512.png`,
+          width: 512,
+          height: 512,
+        },
+        image: `${baseUrl}/brand/og-card.png`,
         sameAs: [
           site.contact.facebook,
           site.contact.instagram,
@@ -76,7 +84,8 @@ export default async function HomePage() {
       {
         '@type': 'WebSite',
         '@id': `${baseUrl}/#website`,
-        name: site.brandName,
+        name: 'Snithwork64',
+        alternateName: 'snithwork64',
         url: `${baseUrl}/`,
         inLanguage: 'en',
         publisher: { '@id': `${baseUrl}/#organization` },

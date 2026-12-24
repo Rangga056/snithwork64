@@ -19,7 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     ...products.map((product) => ({
       url: `${baseUrl}/products/${product.slug}`,
-      lastModified: product.createdAt ? new Date(product.createdAt) : now,
+      lastModified: new Date(product.updatedAt ?? product.createdAt ?? now),
       changeFrequency: 'weekly' as const,
       priority: 0.8,
     })),

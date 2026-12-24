@@ -19,39 +19,56 @@ const jakarta = Plus_Jakarta_Sans({
   display: 'swap',
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://snithwork64.vercel.app';
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://snithwork64.vercel.app').replace(
+  /\/+$/,
+  '',
+);
+const defaultTitle = 'Snithwork64 | 1:64 Parts, Accessories, Decals & Figures';
 const description =
-  'snithwork64: 1:64 scale parts, accessories, decals, and figures. Browse the catalog and message us on WhatsApp.';
+  'Browse 1:64 scale parts, accessories, decals, and figures from Snithwork64. Open any product for photos, details, and direct WhatsApp orders.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: 'snithwork64 | 1:64 Parts, Accessories, Decals & Figures',
-    template: '%s | snithwork64',
+    default: defaultTitle,
+    template: '%s | Snithwork64',
   },
   description,
-  applicationName: 'snithwork64',
+  applicationName: 'Snithwork64',
   verification: {
     google: 'fT-00BBi_MPf6xCfLtVDbET3LNw_5ZH393qYrwwprDE',
   },
+  icons: {
+    icon: [
+      { url: '/favicon.ico', type: 'image/x-icon', sizes: 'any' },
+      { url: '/favicon-48x48.png', type: 'image/png', sizes: '48x48' },
+      { url: '/favicon-96x96.png', type: 'image/png', sizes: '96x96' },
+      { url: '/icon-192.png', type: 'image/png', sizes: '192x192' },
+      { url: '/icon-512.png', type: 'image/png', sizes: '512x512' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: [{ url: '/apple-touch-icon.png', type: 'image/png', sizes: '180x180' }],
+  },
+  manifest: '/manifest.webmanifest',
   openGraph: {
     type: 'website',
-    siteName: 'snithwork64',
+    url: '/',
+    siteName: 'Snithwork64',
     locale: 'en_US',
-    title: 'snithwork64 | Small Details Matter',
+    title: defaultTitle,
     description,
     images: [
       {
         url: '/brand/og-card.png',
         width: 1200,
         height: 630,
-        alt: 'snithwork64: 1:64 parts, accessories, decals, and figures',
+        alt: 'Snithwork64: 1:64 parts, accessories, decals, and figures',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'snithwork64 | Small Details Matter',
+    title: defaultTitle,
     description,
     images: ['/brand/og-card.png'],
   },

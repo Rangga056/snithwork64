@@ -323,7 +323,7 @@ export function ProductGrid({ products }: { products: Product[] }) {
         </div>
       </div>
 
-      <div className="border-y border-white/12 bg-carbon-2">
+      <div className="mt-4 border-y border-white/12 bg-carbon-2">
         <div
           role="group"
           aria-label="Filter products by category"
@@ -397,7 +397,7 @@ export function ProductGrid({ products }: { products: Product[] }) {
         </div>
       ) : (
         <>
-          <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
             {page.items.map((product, index) => (
               <li key={product.slug} className="h-full">
                 <Reveal className="h-full" delay={index % 4}>

@@ -1,7 +1,7 @@
 import { isCategorySlug } from './categories.ts';
 import type { CategorySlug, Product, ProductStatus } from './types.ts';
 
-export const CATALOG_PAGE_SIZE = 8;
+export const CATALOG_PAGE_SIZE = 9;
 
 export type CatalogCategory = CategorySlug | 'all';
 export type CatalogSort =
