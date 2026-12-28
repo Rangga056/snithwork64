@@ -1,4 +1,5 @@
 import { Button, Text } from '@sanity/ui';
+import { Suspense } from 'react';
 import { useFormValue, type StringInputProps } from 'sanity';
 
 function buildPresentationHref(basePath: string, slug: string): string {
@@ -27,16 +28,39 @@ function OpenInPresentationButton({ basePath, slug }: { basePath: string; slug: 
   );
 }
 
-/** Visible button rendered in the product form (Structure and Presentation panels). */
-export function ProductOpenInPresentationInput(_props: StringInputProps) {
+const ButtonFallback = () => (
+  <div
+    aria-hidden="true"
+    style={{ height: 36, width: 176, border: '1px solid currentColor', borderRadius: 3, opacity: 0.3 }}
+  />
+);
+
+function ProductOpenInPresentationInner() {
   const slugValue = useFormValue(['slug', 'current']);
   const slug = typeof slugValue === 'string' ? slugValue.trim() : '';
   return <OpenInPresentationButton basePath="/products" slug={slug} />;
 }
 
-/** Visible button rendered in the guide form (Structure and Presentation panels). */
-export function ArticleOpenInPresentationInput(_props: StringInputProps) {
+function ArticleOpenInPresentationInner() {
   const slugValue = useFormValue(['slug', 'current']);
   const slug = typeof slugValue === 'string' ? slugValue.trim() : '';
   return <OpenInPresentationButton basePath="/guides" slug={slug} />;
+}
+
+/** Visible button rendered in the product form (Structure and Presentation panels). */
+export function ProductOpenInPresentationInput(_props: StringInputProps) {
+  return (
+    <Suspense fallback={<ButtonFallback />}>
+      <ProductOpenInPresentationInner />
+    </Suspense>
+  );
+}
+
+/** Visible button rendered in the guide form (Structure and Presentation panels). */
+export function ArticleOpenInPresentationInput(_props: StringInputProps) {
+  return (
+    <Suspense fallback={<ButtonFallback />}>
+      <ArticleOpenInPresentationInner />
+    </Suspense>
+  );
 }

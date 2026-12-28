@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { Suspense, useEffect, useRef } from 'react';
 import type { SlugInputProps } from 'sanity';
 import { usePresentationNavigate, usePresentationParams } from 'sanity/presentation';
 
@@ -63,12 +63,27 @@ function PreviewSlugField({ basePath, ...props }: SlugInputProps & { basePath: s
   );
 }
 
+const SlugFallback = () => (
+  <div
+    aria-hidden="true"
+    style={{ height: 44, width: '100%', border: '1px solid #555', opacity: 0.35 }}
+  />
+);
+
 /** Slug input for products: keeps the Presentation preview URL in sync when the slug changes. */
 export function ProductSlugInput(props: SlugInputProps) {
-  return <PreviewSlugField {...props} basePath="/products" />;
+  return (
+    <Suspense fallback={<SlugFallback />}>
+      <PreviewSlugField {...props} basePath="/products" />
+    </Suspense>
+  );
 }
 
 /** Slug input for guides: keeps the Presentation preview URL in sync when the slug changes. */
 export function ArticleSlugInput(props: SlugInputProps) {
-  return <PreviewSlugField {...props} basePath="/guides" />;
+  return (
+    <Suspense fallback={<SlugFallback />}>
+      <PreviewSlugField {...props} basePath="/guides" />
+    </Suspense>
+  );
 }

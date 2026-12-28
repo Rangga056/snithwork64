@@ -1,4 +1,4 @@
-import type { CSSProperties, InputHTMLAttributes, TextareaHTMLAttributes } from 'react';
+import { Suspense, type CSSProperties, type ReactNode } from 'react';
 import {
   set,
   unset,
@@ -40,11 +40,19 @@ const fieldStyle: CSSProperties = {
   fontSize: 14,
 };
 
+function FieldFallback({ height = 44 }: { height?: number }) {
+  return <div aria-hidden="true" style={{ ...fieldStyle, height, opacity: 0.35 }} />;
+}
+
+function WithFallback({ children, height = 44 }: { children: ReactNode; height?: number }) {
+  return <Suspense fallback={<FieldFallback height={height} />}>{children}</Suspense>;
+}
+
 /**
  * Native text input that shows the stored value and uses the schema
  * initialValue as its placeholder, so defaults stay visible when empty.
  */
-export function ValueInput(props: StringInputProps | TextInputProps) {
+function ValueInputInner(props: StringInputProps | TextInputProps) {
   const { value, onChange, elementProps, schemaType } = props;
   const schema = (schemaType ?? {}) as unknown as SchemaLike;
   const text = typeof value === 'string' ? value : '';
@@ -76,7 +84,7 @@ export function ValueInput(props: StringInputProps | TextInputProps) {
   );
 }
 
-export function NumberValueInput(props: NumberInputProps) {
+function NumberValueInputInner(props: NumberInputProps) {
   const { value, onChange, elementProps, schemaType } = props;
   const text = typeof value === 'number' ? String(value) : '';
   return (
@@ -98,5 +106,23 @@ export function NumberValueInput(props: NumberInputProps) {
       }}
       style={fieldStyle}
     />
+  );
+}
+
+export function ValueInput(props: StringInputProps | TextInputProps) {
+  const schema = (props.schemaType ?? {}) as unknown as SchemaLike;
+  const multiline = schema.type?.name === 'text' || typeof schema.rows === 'number';
+  return (
+    <WithFallback height={multiline ? 88 : 44}>
+      <ValueInputInner {...props} />
+    </WithFallback>
+  );
+}
+
+export function NumberValueInput(props: NumberInputProps) {
+  return (
+    <WithFallback>
+      <NumberValueInputInner {...props} />
+    </WithFallback>
   );
 }

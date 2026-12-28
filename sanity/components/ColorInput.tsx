@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { set, unset, type StringInputProps } from 'sanity';
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -6,7 +7,7 @@ const HEX = /^#[0-9a-fA-F]{6}$/;
  * Hex text input paired with a native color picker. The picker shows the
  * current value, and the text input keeps a placeholder with the default hex.
  */
-export function ColorInput(props: StringInputProps) {
+function ColorInputInner(props: StringInputProps) {
   const { value, onChange, elementProps, schemaType } = props;
   const rawValue = typeof value === 'string' ? value.trim() : '';
   const isHex = HEX.test(rawValue);
@@ -56,5 +57,17 @@ export function ColorInput(props: StringInputProps) {
         }}
       />
     </div>
+  );
+}
+
+export function ColorInput(props: StringInputProps) {
+  return (
+    <Suspense
+      fallback={
+        <div aria-hidden="true" style={{ height: 44, width: '100%', border: '1px solid #555', opacity: 0.35 }} />
+      }
+    >
+      <ColorInputInner {...props} />
+    </Suspense>
   );
 }
