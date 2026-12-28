@@ -2,8 +2,8 @@ import type { CSSProperties } from 'react';
 import type { Metadata, Viewport } from 'next';
 import { draftMode } from 'next/headers';
 import { Barlow_Condensed, Plus_Jakarta_Sans } from 'next/font/google';
-import { VisualEditing } from 'next-sanity/visual-editing';
 import { PreviewBanner } from '@/components/PreviewBanner';
+import { PreviewVisualEditing } from '@/components/PreviewVisualEditing';
 import { Snowfall } from '@/components/Snowfall';
 import { getSiteSettings } from '@/lib/content';
 import { siteBaseUrl } from '@/lib/seo';
@@ -103,7 +103,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="bg-carbon font-body text-bone antialiased">
         {site.seasonal.snow && <Snowfall />}
         {children}
-        {preview && <VisualEditing />}
+        {preview && <PreviewVisualEditing />}
         <PreviewBanner />
       </body>
     </html>
