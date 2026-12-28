@@ -135,6 +135,31 @@ export const product = defineType({
       rows: 3,
       description: 'Overrides the automatic order message for this product. Leave empty to use the default.',
     }),
+    defineField({
+      name: 'seoTitle',
+      title: 'SEO title',
+      type: 'string',
+      components: { input: ValueInput },
+      description:
+        'Optional. Shown in Google results and the browser tab. Leave empty to use "<Product name> | <Category> | Snithwork64".',
+    }),
+    defineField({
+      name: 'seoDescription',
+      title: 'SEO description',
+      type: 'text',
+      rows: 3,
+      components: { input: ValueInput },
+      description:
+        'Optional. One or two sentences for Google results, around 140-160 characters. Leave empty to use the first description paragraph.',
+    }),
+    defineField({
+      name: 'keywords',
+      title: 'Keywords',
+      type: 'array',
+      of: [defineArrayMember({ type: 'string', title: 'Keyword', components: { input: ValueInput } })],
+      description:
+        'Optional search terms for this product, for example product name, category, diecast decal, 1:64 decal. Leave empty for automatic keywords.',
+    }),
   ],
   preview: {
     select: { title: 'name', subtitle: 'status' },

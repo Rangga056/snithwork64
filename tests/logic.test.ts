@@ -8,6 +8,7 @@ import { WHATSAPP_NUMBER, normalizeWhatsAppNumber, waHref, waLink, productMessag
 import { formatIdr, usdValue, formatUsdApprox, formatRateDate } from '../lib/currency.ts';
 import { validateProduct, validateSite } from '../lib/validate.ts';
 import { DEFAULT_THEME, themeStyle } from '../lib/theme.ts';
+import { DEFAULT_SEO } from '../lib/seo.ts';
 import {
   catalogQueryString,
   filterProducts,
@@ -209,6 +210,14 @@ test('local content files pass validation', () => {
   assert.throws(
     () => validateSite({ ...site, copy: { ...site.copy, heroEyebrow: '  ' } }, 'test'),
     /copy\.heroEyebrow/,
+  );
+  assert.equal(validateSite(site, 'content/site.json').seo.title, DEFAULT_SEO.title);
+  const noSeo = { ...site };
+  delete noSeo.seo;
+  assert.deepEqual(validateSite(noSeo, 'test').seo, DEFAULT_SEO);
+  assert.throws(
+    () => validateSite({ ...site, seo: { ...site.seo, title: ' ' } }, 'test'),
+    /seo\.title/,
   );
   const noTheme = { ...site };
   delete noTheme.theme;

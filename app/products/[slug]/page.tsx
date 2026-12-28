@@ -12,6 +12,7 @@ import { CATEGORY_BY_SLUG } from '@/lib/categories';
 import { getProduct, getProducts, getSiteSettings } from '@/lib/content';
 import { fetchUsdRate, formatIdr, formatRateDate, formatUsdApprox } from '@/lib/currency';
 import { getRecommended, getSimilar } from '@/lib/recommend';
+import { INDEXABLE_ROBOTS, siteBaseUrl } from '@/lib/seo';
 import { STATUS_DETAIL, STATUS_LABEL } from '@/lib/status';
 import { askMessage, productMessage, waLink } from '@/lib/whatsapp';
 
@@ -19,10 +20,7 @@ export const dynamicParams = false;
 
 type PageProps = { params: Promise<{ slug: string }> };
 
-const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://snithwork64.vercel.app').replace(
-  /\/+$/,
-  '',
-);
+const baseUrl = siteBaseUrl();
 
 export async function generateStaticParams() {
   const products = await getProducts();
@@ -31,37 +29,47 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const product = await getProduct(slug);
+  const [product, site] = await Promise.all([getProduct(slug), getSiteSettings()]);
   if (!product) return { title: 'Product not found' };
 
   const category = CATEGORY_BY_SLUG[product.category];
   const first = product.images[0];
   const description =
+    product.seoDescription ??
     product.description[0] ??
     `${product.name} from the Snithwork64 ${category.label.toLowerCase()} catalog.`;
   const ogImage =
     first && !first.src.endsWith('.svg')
       ? { url: first.src, alt: first.alt, width: first.width ?? 1200, height: first.height ?? 900 }
-      : { url: '/brand/og-card.png', width: 1200, height: 630, alt: 'Snithwork64: parts, accessories, decals, and figures' };
-  const title = `${product.name} | ${category.label}`;
+      : { url: '/brand/og-card.png', width: 1200, height: 630, alt: 'Snithwork64: diecast parts, accessories, decals, and figures' };
+  const keywords = [
+    ...new Set([
+      ...(product.keywords && product.keywords.length > 0
+        ? product.keywords
+        : [product.name, category.label, category.plural, 'Snithwork64']),
+      ...site.seo.keywords.slice(0, 3),
+    ]),
+  ];
+  const displayTitle = product.seoTitle ?? `${product.name} | ${category.label} | Snithwork64`;
 
   return {
-    title,
+    title: product.seoTitle ? { absolute: product.seoTitle } : `${product.name} | ${category.label}`,
     description,
+    keywords,
     alternates: { canonical: `/products/${product.slug}` },
-    robots: { index: true, follow: true },
+    robots: INDEXABLE_ROBOTS,
     openGraph: {
       type: 'website',
       siteName: 'Snithwork64',
       locale: 'en_US',
-      title,
+      title: displayTitle,
       description,
       url: `/products/${product.slug}`,
       images: [ogImage],
     },
     twitter: {
       card: 'summary_large_image',
-      title,
+      title: displayTitle,
       description,
       images: [ogImage.url],
     },
@@ -117,11 +125,20 @@ export default async function ProductPage({ params }: PageProps) {
     '@type': 'Product',
     name: product.name,
     description:
-      product.description.join(' ') ||
-      `${product.name} from the Snithwork64 ${category.label.toLowerCase()} catalog.`,
+      product.seoDescription ??
+      (product.description.join(' ') ||
+        `${product.name} from the Snithwork64 ${category.label.toLowerCase()} catalog.`),
     sku: product.slug,
     category: category.label,
     url: productUrl,
+    keywords: [
+      ...new Set([
+        ...(product.keywords && product.keywords.length > 0
+          ? product.keywords
+          : [product.name, category.label, category.plural, 'Snithwork64']),
+        ...site.seo.keywords.slice(0, 3),
+      ]),
+    ].join(', '),
     brand: { '@type': 'Brand', name: 'Snithwork64' },
     image:
       product.images.length > 0
@@ -139,6 +156,7 @@ export default async function ProductPage({ params }: PageProps) {
             price: product.priceIdr,
             availability,
             itemCondition: 'https://schema.org/NewCondition',
+            seller: { '@type': 'Organization', name: 'Snithwork64', url: `${baseUrl}/` },
           },
         }
       : {}),

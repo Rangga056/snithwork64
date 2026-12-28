@@ -5,6 +5,7 @@ import { CATEGORY_SLUGS } from './types.ts';
 import { validateProduct, validateSite } from './validate.ts';
 import { THEME_KEYS, isHexColor } from './theme.ts';
 import { COPY_KEYS } from './copy.ts';
+import { SEO_KEYS } from './seo.ts';
 import { normalizeWhatsAppNumber } from './whatsapp.ts';
 import { sanityEnv } from '@/sanity/env';
 import { sanityClient } from '@/sanity/lib/client';
@@ -113,6 +114,23 @@ function mergeSanitySite(local: SiteSettings, raw: unknown): SiteSettings {
       if (nonEmpty(rawCopy[key])) copy[key] = rawCopy[key].trim();
     }
     merged.copy = copy;
+  }
+  if (typeof doc.seo === 'object' && doc.seo !== null) {
+    const rawSeo = doc.seo as Record<string, unknown>;
+    const seo = { ...local.seo, keywords: [...local.seo.keywords] };
+    for (const key of SEO_KEYS) {
+      if (key === 'keywords') {
+        if (Array.isArray(rawSeo.keywords) && rawSeo.keywords.length > 0) {
+          const cleaned = rawSeo.keywords
+            .filter((entry): entry is string => typeof entry === 'string' && entry.trim().length > 0)
+            .map((entry) => entry.trim());
+          if (cleaned.length > 0) seo.keywords = cleaned;
+        }
+      } else if (nonEmpty(rawSeo[key])) {
+        seo[key] = rawSeo[key].trim();
+      }
+    }
+    merged.seo = seo;
   }
   if (typeof doc.contact === 'object' && doc.contact !== null) {
     const rawContact = doc.contact as Record<string, unknown>;

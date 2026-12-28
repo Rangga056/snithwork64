@@ -144,6 +144,51 @@ export const siteSettings = defineType({
       ],
     }),
     defineField({
+      name: 'seo',
+      title: 'SEO',
+      type: 'object',
+      description:
+        'Search and social sharing metadata. Keep the title around 50-60 characters and the description around 140-160 characters. Keywords are used on the home page and as fallback keywords on product pages.',
+      options: { collapsible: true, collapsed: false },
+      fields: [
+        defineField({
+          name: 'title',
+          title: 'SEO title',
+          type: 'string',
+          components: { input: ValueInput },
+          initialValue: 'Snithwork64 | Diecast Parts, Accessories, Decals & Figures',
+        }),
+        defineField({
+          name: 'description',
+          title: 'SEO description',
+          type: 'text',
+          rows: 3,
+          components: { input: ValueInput },
+          initialValue:
+            'Snithwork64: diecast parts, accessories, decals, and figures. Browse product photos, specs, and order directly on WhatsApp.',
+        }),
+        defineField({
+          name: 'keywords',
+          title: 'Keywords',
+          type: 'array',
+          initialValue: [
+            'Snithwork64',
+            'Snithwork 64',
+            'diecast parts',
+            'diecast accessories',
+            'diecast decals',
+            'waterslide decals',
+            'diecast figures',
+            '1:64 parts',
+            '1:64 decals',
+          ],
+          of: [
+            defineArrayMember({ type: 'string', title: 'Keyword', components: { input: ValueInput } }),
+          ],
+        }),
+      ],
+    }),
+    defineField({
       name: 'copy',
       title: 'Page copy',
       type: 'object',

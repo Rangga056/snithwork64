@@ -32,6 +32,10 @@ export interface Product {
   createdAt?: string | null;
   /** ISO timestamp of the last Sanity edit; mapped from _updatedAt. */
   updatedAt?: string | null;
+  /** Optional SEO overrides set in Sanity Studio. */
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  keywords?: string[];
 }
 
 export interface HeroSlide {
@@ -69,6 +73,12 @@ export interface SiteCopy {
   contactCta: string;
 }
 
+export interface SiteSeo {
+  title: string;
+  description: string;
+  keywords: string[];
+}
+
 export interface SiteSettings {
   brandName: string;
   tagline: string;
@@ -79,6 +89,7 @@ export interface SiteSettings {
   heroSlides: HeroSlide[];
   theme: ThemePalette;
   copy: SiteCopy;
+  seo: SiteSeo;
   currency: {
     base: 'IDR';
     secondary: 'USD' | null;

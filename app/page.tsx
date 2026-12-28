@@ -9,44 +9,45 @@ import { ProductGrid } from '@/components/ProductGrid';
 import { Reveal } from '@/components/Reveal';
 import { Snowfall } from '@/components/Snowfall';
 import { getProducts, getSiteSettings } from '@/lib/content';
+import { INDEXABLE_ROBOTS, siteBaseUrl } from '@/lib/seo';
 
-const homeTitle = 'Snithwork64 | Parts, Accessories, Decals & Figures';
-const siteDescription =
-  'Browse parts, accessories, decals, and figures from Snithwork64. Open any product for photos, details, and direct WhatsApp orders.';
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSiteSettings();
+  const title = site.seo.title;
+  const description = site.seo.description;
 
-export const metadata: Metadata = {
-  title: { absolute: homeTitle },
-  description: siteDescription,
-  alternates: { canonical: '/' },
-  robots: { index: true, follow: true },
-  openGraph: {
-    type: 'website',
-    url: '/',
-    siteName: 'Snithwork64',
-    locale: 'en_US',
-    title: homeTitle,
-    description: siteDescription,
-    images: [
-      {
-        url: '/brand/og-card.png',
-        width: 1200,
-        height: 630,
-        alt: 'Snithwork64: parts, accessories, decals, and figures',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: homeTitle,
-    description: siteDescription,
-    images: ['/brand/og-card.png'],
-  },
-};
+  return {
+    title: { absolute: title },
+    description,
+    keywords: site.seo.keywords,
+    alternates: { canonical: '/' },
+    robots: INDEXABLE_ROBOTS,
+    openGraph: {
+      type: 'website',
+      url: '/',
+      siteName: 'Snithwork64',
+      locale: 'en_US',
+      title,
+      description,
+      images: [
+        {
+          url: '/brand/og-card.png',
+          width: 1200,
+          height: 630,
+          alt: 'Snithwork64: diecast parts, accessories, decals, and figures',
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: ['/brand/og-card.png'],
+    },
+  };
+}
 
-const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://snithwork64.vercel.app').replace(
-  /\/+$/,
-  '',
-);
+const baseUrl = siteBaseUrl();
 
 export default async function HomePage() {
   const [site, products] = await Promise.all([getSiteSettings(), getProducts()]);
@@ -59,6 +60,8 @@ export default async function HomePage() {
         name: 'Snithwork64',
         alternateName: 'snithwork64',
         url: `${baseUrl}/`,
+        description: site.seo.description,
+        slogan: site.tagline,
         logo: {
           '@type': 'ImageObject',
           url: `${baseUrl}/icon-512.png`,
@@ -87,8 +90,32 @@ export default async function HomePage() {
         name: 'Snithwork64',
         alternateName: 'snithwork64',
         url: `${baseUrl}/`,
+        description: site.seo.description,
+        keywords: site.seo.keywords.join(', '),
         inLanguage: 'en',
         publisher: { '@id': `${baseUrl}/#organization` },
+      },
+      {
+        '@type': 'WebPage',
+        '@id': `${baseUrl}/#webpage`,
+        url: `${baseUrl}/`,
+        name: site.seo.title,
+        description: site.seo.description,
+        isPartOf: { '@id': `${baseUrl}/#website` },
+        about: { '@id': `${baseUrl}/#organization` },
+        inLanguage: 'en',
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${baseUrl}/#catalog`,
+        name: 'Snithwork64 catalog',
+        numberOfItems: products.length,
+        itemListElement: products.slice(0, 30).map((product, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: product.name,
+          url: `${baseUrl}/products/${product.slug}`,
+        })),
       },
     ],
   };

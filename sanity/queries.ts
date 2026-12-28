@@ -16,7 +16,10 @@ export const PRODUCTS_QUERY = `*[_type == "product" && defined(slug.current)] | 
   },
   description,
   recommended,
-  waMessage
+  waMessage,
+  seoTitle,
+  seoDescription,
+  keywords
 }`;
 
 export const SITE_SETTINGS_QUERY = `*[_type == "siteSettings"][0]{
@@ -32,6 +35,7 @@ export const SITE_SETTINGS_QUERY = `*[_type == "siteSettings"][0]{
   "currencySecondary": currency.secondary,
   "contact": contact{ whatsappNumber, facebook, instagram, tiktok, shopee },
   "theme": theme{ primary, secondary, accent },
+  "seo": seo{ title, description, keywords },
   "copy": copy{
     heroEyebrow,
     heroPrimaryCta,

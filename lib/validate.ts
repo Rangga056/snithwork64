@@ -1,8 +1,9 @@
-import type { HeroSlide, NavItem, Product, ProductImage, ProductStatus, SiteCopy, SiteSettings, ThemePalette } from './types.ts';
+import type { HeroSlide, NavItem, Product, ProductImage, ProductStatus, SiteCopy, SiteSeo, SiteSettings, ThemePalette } from './types.ts';
 import { PRODUCT_STATUSES } from './types.ts';
 import { isCategorySlug } from './categories.ts';
 import { DEFAULT_THEME, THEME_KEYS, isHexColor } from './theme.ts';
 import { DEFAULT_COPY, COPY_KEYS } from './copy.ts';
+import { DEFAULT_SEO } from './seo.ts';
 import { normalizeWhatsAppNumber } from './whatsapp.ts';
 
 type Dict = Record<string, unknown>;
@@ -121,6 +122,33 @@ export function validateProduct(raw: unknown, source: string): Product {
     updatedAt = raw.updatedAt;
   }
 
+  let seoTitle: string | null = null;
+  if (raw.seoTitle !== undefined && raw.seoTitle !== null) {
+    if (typeof raw.seoTitle !== 'string') fail('product', source, 'seoTitle must be a string or null');
+    const trimmed = raw.seoTitle.trim();
+    seoTitle = trimmed.length > 0 ? trimmed : null;
+  }
+
+  let seoDescription: string | null = null;
+  if (raw.seoDescription !== undefined && raw.seoDescription !== null) {
+    if (typeof raw.seoDescription !== 'string') fail('product', source, 'seoDescription must be a string or null');
+    const trimmed = raw.seoDescription.trim();
+    seoDescription = trimmed.length > 0 ? trimmed : null;
+  }
+
+  let keywords: string[] | undefined;
+  if (raw.keywords !== undefined && raw.keywords !== null) {
+    if (!Array.isArray(raw.keywords)) fail('product', source, 'keywords must be an array of strings');
+    const cleaned: string[] = [];
+    raw.keywords.forEach((entry, index) => {
+      if (typeof entry !== 'string' || entry.trim().length === 0) {
+        fail('product', source, `keywords[${index}] must be a non-empty string`);
+      }
+      cleaned.push(entry.trim());
+    });
+    keywords = cleaned;
+  }
+
   return {
     slug,
     name,
@@ -134,6 +162,9 @@ export function validateProduct(raw: unknown, source: string): Product {
     waMessage,
     ...(createdAt ? { createdAt } : {}),
     ...(updatedAt ? { updatedAt } : {}),
+    ...(seoTitle ? { seoTitle } : {}),
+    ...(seoDescription ? { seoDescription } : {}),
+    ...(keywords && keywords.length > 0 ? { keywords } : {}),
   };
 }
 
@@ -250,6 +281,24 @@ export function validateSite(raw: unknown, source: string): SiteSettings {
     }
   }
 
+  const seo: SiteSeo = { ...DEFAULT_SEO, keywords: [...DEFAULT_SEO.keywords] };
+  if (raw.seo !== undefined && raw.seo !== null) {
+    if (!isObject(raw.seo)) fail('site', source, 'seo must be an object');
+    if (raw.seo.title !== undefined && raw.seo.title !== null) {
+      seo.title = nonEmptyString(raw.seo.title, 'site', source, 'seo.title');
+    }
+    if (raw.seo.description !== undefined && raw.seo.description !== null) {
+      seo.description = nonEmptyString(raw.seo.description, 'site', source, 'seo.description');
+    }
+    if (raw.seo.keywords !== undefined && raw.seo.keywords !== null) {
+      if (!Array.isArray(raw.seo.keywords)) fail('site', source, 'seo.keywords must be an array');
+      const cleaned = raw.seo.keywords.map((entry, index) =>
+        nonEmptyString(entry, 'site', source, `seo.keywords[${index}]`),
+      );
+      if (cleaned.length > 0) seo.keywords = cleaned;
+    }
+  }
+
   return {
     brandName,
     tagline: raw.tagline,
@@ -260,6 +309,7 @@ export function validateSite(raw: unknown, source: string): SiteSettings {
     heroSlides,
     theme,
     copy,
+    seo,
     currency: { base: 'IDR', secondary: secondary === 'USD' ? 'USD' : null },
     contact,
     footerText: raw.footerText,

@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import type { Metadata, Viewport } from 'next';
 import { Barlow_Condensed, Plus_Jakarta_Sans } from 'next/font/google';
 import { getSiteSettings } from '@/lib/content';
+import { siteBaseUrl } from '@/lib/seo';
 import { themeStyle } from '@/lib/theme';
 import './globals.css';
 
@@ -19,60 +20,59 @@ const jakarta = Plus_Jakarta_Sans({
   display: 'swap',
 });
 
-const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://snithwork64.vercel.app').replace(
-  /\/+$/,
-  '',
-);
-const defaultTitle = 'Snithwork64 | Parts, Accessories, Decals & Figures';
-const description =
-  'Browse parts, accessories, decals, and figures from Snithwork64. Open any product for photos, details, and direct WhatsApp orders.';
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSiteSettings();
+  const title = site.seo.title;
+  const description = site.seo.description;
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: defaultTitle,
-    template: '%s | Snithwork64',
-  },
-  description,
-  applicationName: 'Snithwork64',
-  verification: {
-    google: 'fT-00BBi_MPf6xCfLtVDbET3LNw_5ZH393qYrwwprDE',
-  },
-  icons: {
-    icon: [
-      { url: '/favicon.ico', type: 'image/x-icon', sizes: 'any' },
-      { url: '/favicon-48x48.png', type: 'image/png', sizes: '48x48' },
-      { url: '/favicon-96x96.png', type: 'image/png', sizes: '96x96' },
-      { url: '/icon-192.png', type: 'image/png', sizes: '192x192' },
-      { url: '/icon-512.png', type: 'image/png', sizes: '512x512' },
-    ],
-    shortcut: '/favicon.ico',
-    apple: [{ url: '/apple-touch-icon.png', type: 'image/png', sizes: '180x180' }],
-  },
-  manifest: '/manifest.webmanifest',
-  openGraph: {
-    type: 'website',
-    url: '/',
-    siteName: 'Snithwork64',
-    locale: 'en_US',
-    title: defaultTitle,
+  return {
+    metadataBase: new URL(siteBaseUrl()),
+    title: {
+      default: title,
+      template: '%s | Snithwork64',
+    },
     description,
-    images: [
-      {
-        url: '/brand/og-card.png',
-        width: 1200,
-        height: 630,
-        alt: 'Snithwork64: parts, accessories, decals, and figures',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: defaultTitle,
-    description,
-    images: ['/brand/og-card.png'],
-  },
-};
+    keywords: site.seo.keywords,
+    applicationName: 'Snithwork64',
+    verification: {
+      google: 'fT-00BBi_MPf6xCfLtVDbET3LNw_5ZH393qYrwwprDE',
+    },
+    icons: {
+      icon: [
+        { url: '/favicon.ico', type: 'image/x-icon', sizes: 'any' },
+        { url: '/favicon-48x48.png', type: 'image/png', sizes: '48x48' },
+        { url: '/favicon-96x96.png', type: 'image/png', sizes: '96x96' },
+        { url: '/icon-192.png', type: 'image/png', sizes: '192x192' },
+        { url: '/icon-512.png', type: 'image/png', sizes: '512x512' },
+      ],
+      shortcut: '/favicon.ico',
+      apple: [{ url: '/apple-touch-icon.png', type: 'image/png', sizes: '180x180' }],
+    },
+    manifest: '/manifest.webmanifest',
+    openGraph: {
+      type: 'website',
+      url: '/',
+      siteName: 'Snithwork64',
+      locale: 'en_US',
+      title,
+      description,
+      images: [
+        {
+          url: '/brand/og-card.png',
+          width: 1200,
+          height: 630,
+          alt: 'Snithwork64: diecast parts, accessories, decals, and figures',
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: ['/brand/og-card.png'],
+    },
+  };
+}
 
 export async function generateViewport(): Promise<Viewport> {
   const site = await getSiteSettings();

@@ -26,6 +26,21 @@
     { "src": "/hero/slide-2.svg", "alt": "Hero image 2 placeholder", "caption": "Figures", "width": 1600, "height": 1000 },
     { "src": "/hero/slide-3.svg", "alt": "Hero image 3 placeholder", "caption": "Decals", "width": 1600, "height": 1000 }
   ],
+  "seo": {
+    "title": "Snithwork64 | Diecast Parts, Accessories, Decals & Figures",
+    "description": "Snithwork64: diecast parts, accessories, decals, and figures. Browse product photos, specs, and order directly on WhatsApp.",
+    "keywords": [
+      "Snithwork64",
+      "Snithwork 64",
+      "diecast parts",
+      "diecast accessories",
+      "diecast decals",
+      "waterslide decals",
+      "diecast figures",
+      "1:64 parts",
+      "1:64 decals"
+    ]
+  },
   "theme": {
     "primary": "#0B0C0E",
     "secondary": "#121417",
