@@ -1,6 +1,7 @@
 'use client';
 
 import { animate, splitText, stagger } from 'animejs';
+import { stegaClean } from '@sanity/client/stega';
 import { useEffect, useRef } from 'react';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 
@@ -23,6 +24,11 @@ export function HeadlineReveal({ text }: { text: string }) {
       return;
     }
     if (typeof splitText !== 'function' || typeof animate !== 'function') {
+      show();
+      return;
+    }
+    // Stega-encoded preview strings must stay intact for VisualEditing overlays.
+    if (stegaClean(text) !== text) {
       show();
       return;
     }

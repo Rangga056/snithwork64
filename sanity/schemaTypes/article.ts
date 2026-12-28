@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity';
+import { ArticleOpenInPresentationInput } from '../components/OpenInPresentationInput';
 import { ArticleSlugInput } from '../components/PreviewSlugInput';
 import { ValueInput } from '../components/ValueInput';
 
@@ -7,6 +8,13 @@ export const article = defineType({
   title: 'Guide',
   type: 'document',
   fields: [
+    defineField({
+      name: 'openInPresentation',
+      title: 'Preview',
+      type: 'string',
+      readOnly: true,
+      components: { input: ArticleOpenInPresentationInput },
+    }),
     defineField({
       name: 'title',
       title: 'Title',

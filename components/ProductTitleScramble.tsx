@@ -1,6 +1,7 @@
 'use client';
 
 import { animate, scrambleText } from 'animejs';
+import { stegaClean } from '@sanity/client/stega';
 import { useEffect, useRef } from 'react';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 
@@ -35,6 +36,8 @@ export function ProductTitleScramble({
     el.textContent = name;
     if (reduced || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (typeof scrambleText !== 'function' || typeof animate !== 'function') return;
+    // Do not scramble stega-encoded preview strings; overlays need the intact text.
+    if (stegaClean(name) !== name) return;
 
     let animation: ReturnType<typeof animate> | null = null;
     try {

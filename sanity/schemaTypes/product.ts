@@ -1,4 +1,5 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
+import { ProductOpenInPresentationInput } from '../components/OpenInPresentationInput';
 import { ProductSlugInput } from '../components/PreviewSlugInput';
 import { ValueInput, NumberValueInput } from '../components/ValueInput';
 
@@ -9,6 +10,13 @@ export const product = defineType({
   title: 'Product',
   type: 'document',
   fields: [
+    defineField({
+      name: 'openInPresentation',
+      title: 'Preview',
+      type: 'string',
+      readOnly: true,
+      components: { input: ProductOpenInPresentationInput },
+    }),
     defineField({
       name: 'name',
       components: { input: ValueInput },
