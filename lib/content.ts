@@ -27,7 +27,7 @@ async function readClient() {
       token: process.env.SANITY_API_READ_TOKEN,
       perspective: 'drafts',
       useCdn: false,
-      stega: true,
+      stega: { enabled: true, studioUrl: '/studio' },
     });
   }
   return sanityClient;
