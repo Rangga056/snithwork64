@@ -1,6 +1,8 @@
 import type { CSSProperties } from 'react';
 import type { Metadata, Viewport } from 'next';
+import { draftMode } from 'next/headers';
 import { Barlow_Condensed, Plus_Jakarta_Sans } from 'next/font/google';
+import { VisualEditing } from 'next-sanity/visual-editing';
 import { PreviewBanner } from '@/components/PreviewBanner';
 import { Snowfall } from '@/components/Snowfall';
 import { getSiteSettings } from '@/lib/content';
@@ -86,6 +88,12 @@ export async function generateViewport(): Promise<Viewport> {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const site = await getSiteSettings();
+  let preview = false;
+  try {
+    preview = (await draftMode()).isEnabled;
+  } catch {
+    preview = false;
+  }
   return (
     <html
       lang="en"
@@ -95,6 +103,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="bg-carbon font-body text-bone antialiased">
         {site.seasonal.snow && <Snowfall />}
         {children}
+        {preview && <VisualEditing />}
         <PreviewBanner />
       </body>
     </html>

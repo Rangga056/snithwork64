@@ -6,7 +6,11 @@ import { sanityEnv } from './sanity/env';
 import { schemaTypes } from './sanity/schemaTypes';
 import { structure } from './sanity/structure';
 
+// In the browser, preview the origin the Studio is actually running on
+// (localhost during dev, the deployed domain in production). NEXT_PUBLIC_SITE_URL
+// is the fallback when the Studio is rendered without a browser window.
 const siteOrigin =
+  (typeof window !== 'undefined' ? window.location.origin : '') ||
   process.env.NEXT_PUBLIC_SITE_URL ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
