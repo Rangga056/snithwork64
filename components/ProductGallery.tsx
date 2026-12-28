@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { ViewTransition } from 'react';
 import {
   useEffect,
   useRef,
@@ -20,7 +21,15 @@ type DragState = {
   moved: boolean;
 };
 
-export function ProductGallery({ images, name }: { images: ProductImage[]; name: string }) {
+export function ProductGallery({
+  images,
+  name,
+  slug,
+}: {
+  images: ProductImage[];
+  name: string;
+  slug: string;
+}) {
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
   const railRef = useRef<HTMLDivElement>(null);
@@ -172,27 +181,31 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
           className="pointer-events-none absolute -left-1.5 -top-1.5 h-9 w-9 border-l-2 border-t-2 border-signal"
         />
         <div className="relative aspect-[4/3] overflow-hidden border border-white/12 bg-carbon-2">
-          {images.map((image, index) => {
-            const shown = index === current;
-            return (
-              <div
-                key={`${image.src}-${index}`}
-                className={`absolute inset-0 transition-opacity duration-500 motion-reduce:transition-none ${
-                  shown ? 'opacity-100' : 'pointer-events-none opacity-0'
-                }`}
-                aria-hidden={!shown}
-              >
-                <Image
-                  src={image.src}
-                  alt={image.alt}
-                  fill
-                  priority={index === 0}
-                  sizes="(min-width: 1024px) 56vw, 100vw"
-                  className="object-cover"
-                />
-              </div>
-            );
-          })}
+          <ViewTransition name={`product-photo-${slug}`} share="morph" default="none">
+            <div className="absolute inset-0">
+              {images.map((image, index) => {
+                const shown = index === current;
+                return (
+                  <div
+                    key={`${image.src}-${index}`}
+                    className={`absolute inset-0 transition-opacity duration-500 motion-reduce:transition-none ${
+                      shown ? 'opacity-100' : 'pointer-events-none opacity-0'
+                    }`}
+                    aria-hidden={!shown}
+                  >
+                    <Image
+                      src={image.src}
+                      alt={image.alt}
+                      fill
+                      priority={index === 0}
+                      sizes="(min-width: 1024px) 56vw, 100vw"
+                      className="object-cover"
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </ViewTransition>
 
           <span
             aria-hidden="true"

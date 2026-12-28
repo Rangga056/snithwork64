@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { startTransition, useEffect, useMemo, useState, ViewTransition, type ReactNode } from 'react';
 import {
   CATALOG_SEARCH_MAX_LENGTH,
   CATALOG_SORTS,
@@ -129,7 +129,9 @@ export function ProductGrid({ products }: { products: Product[] }) {
     const clampedPage = getCatalogPage(products, candidate).page;
     const next: CatalogQuery = { ...candidate, page: clampedPage };
 
-    setQuery(next);
+    // Search typing skips the view transition so the grid does not crossfade per keystroke.
+    if (replace) setQuery(next);
+    else startTransition(() => setQuery(next));
     const search = catalogQueryString(next);
     const url = `${window.location.pathname}${search ? `?${search}` : ''}#products`;
     if (replace) window.history.replaceState(null, '', url);
@@ -147,7 +149,7 @@ export function ProductGrid({ products }: { products: Product[] }) {
   };
 
   const resetFilters = () => {
-    setQuery(DEFAULT_QUERY);
+    startTransition(() => setQuery(DEFAULT_QUERY));
     window.history.pushState(null, '', `${window.location.pathname}#products`);
   };
 
@@ -176,6 +178,7 @@ export function ProductGrid({ products }: { products: Product[] }) {
     query.status !== 'all' ||
     query.q.trim() !== '' ||
     query.sort !== DEFAULT_CATALOG_SORT;
+  const resultsKey = `${query.category}|${query.status}|${query.sort}|${query.page}`;
   const rangeText =
     page.totalItems === 0
       ? 'Showing 0 of 0 products'
@@ -329,37 +332,41 @@ export function ProductGrid({ products }: { products: Product[] }) {
       )}
 
       {page.totalItems === 0 ? (
-        <div className="mt-8">
-          <LedgerNote
-            kicker="Bin empty"
-            title="No products match these filters"
-            action={
-              <button type="button" onClick={resetFilters} className="btn btn-line">
-                Reset filters
-              </button>
-            }
-          >
-            {query.q ? (
-              <p>
-                No products match &ldquo;{query.q}&rdquo;. Clear the search or reset the filters to
-                see the full catalog.
-              </p>
-            ) : (
-              <p>Nothing matches the current filters. Clear them to see the full catalog.</p>
-            )}
-          </LedgerNote>
-        </div>
+        <ViewTransition key={resultsKey} name="catalog-results" share="auto" enter="auto" default="none">
+          <div className="mt-8">
+            <LedgerNote
+              kicker="Bin empty"
+              title="No products match these filters"
+              action={
+                <button type="button" onClick={resetFilters} className="btn btn-line">
+                  Reset filters
+                </button>
+              }
+            >
+              {query.q ? (
+                <p>
+                  No products match &ldquo;{query.q}&rdquo;. Clear the search or reset the filters
+                  to see the full catalog.
+                </p>
+              ) : (
+                <p>Nothing matches the current filters. Clear them to see the full catalog.</p>
+              )}
+            </LedgerNote>
+          </div>
+        </ViewTransition>
       ) : (
         <>
-          <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
-            {page.items.map((product, index) => (
-              <li key={product.slug} className="h-full">
-                <Reveal className="h-full" delay={index % 4}>
-                  <ProductCard product={product} />
-                </Reveal>
-              </li>
-            ))}
-          </ul>
+          <ViewTransition key={resultsKey} name="catalog-results" share="auto" enter="auto" default="none">
+            <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
+              {page.items.map((product, index) => (
+                <li key={product.slug} className="h-full">
+                  <Reveal className="h-full" delay={index % 4}>
+                    <ProductCard product={product} />
+                  </Reveal>
+                </li>
+              ))}
+            </ul>
+          </ViewTransition>
 
           {page.totalPages > 1 && (
             <nav

@@ -4,13 +4,15 @@ import { Footer } from '@/components/Footer';
 import { Marquee } from '@/components/Marquee';
 import { Navbar } from '@/components/Navbar';
 import { PageBackdrop } from '@/components/PageBackdrop';
+import { PriceCountUp } from '@/components/PriceCountUp';
 import { ProductGallery } from '@/components/ProductGallery';
 import { ProductStrip } from '@/components/ProductStrip';
+import { ProductTitleScramble } from '@/components/ProductTitleScramble';
 import { Snowfall } from '@/components/Snowfall';
 import { CategoryTag, StatusTag } from '@/components/StockTag';
 import { CATEGORY_BY_SLUG } from '@/lib/categories';
 import { getProduct, getProducts, getSiteSettings } from '@/lib/content';
-import { fetchUsdRate, formatIdr, formatRateDate, formatUsdApprox } from '@/lib/currency';
+import { fetchUsdRate, formatRateDate } from '@/lib/currency';
 import { getRecommended, getSimilar } from '@/lib/recommend';
 import { INDEXABLE_ROBOTS, siteBaseUrl } from '@/lib/seo';
 import { STATUS_DETAIL, STATUS_LABEL } from '@/lib/status';
@@ -106,8 +108,6 @@ export default async function ProductPage({ params }: PageProps) {
           : 'Order on WhatsApp';
 
   const rateDate = rate ? formatRateDate(rate.updatedAt) : null;
-  const usdPrice =
-    product.priceIdr != null && rate ? formatUsdApprox(product.priceIdr, rate) : null;
 
   const scale = product.scale;
 
@@ -247,7 +247,7 @@ export default async function ProductPage({ params }: PageProps) {
 
           <div className="mt-6 grid gap-8 sm:mt-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:items-start lg:gap-12 xl:gap-16">
             <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
-              <ProductGallery images={product.images} name={product.name} />
+              <ProductGallery images={product.images} name={product.name} slug={product.slug} />
             </div>
 
             <div className="flex min-w-0 flex-col">
@@ -261,9 +261,10 @@ export default async function ProductPage({ params }: PageProps) {
                 <StatusTag status={product.status} />
               </div>
 
-              <h1 className="mt-2 break-words font-display text-5xl font-bold uppercase leading-[0.86] tracking-tight text-bone sm:text-6xl xl:text-7xl">
-                {product.name}
-              </h1>
+              <ProductTitleScramble
+                name={product.name}
+                className="mt-2 break-words font-display text-5xl font-bold uppercase leading-[0.86] tracking-tight text-bone sm:text-6xl xl:text-7xl"
+              />
 
               <p className="mt-4 max-w-md border-l-2 border-white/15 pl-3 text-sm leading-relaxed text-steel">
                 {STATUS_DETAIL[product.status]}
@@ -280,16 +281,7 @@ export default async function ProductPage({ params }: PageProps) {
                 </p>
                 {product.priceIdr != null ? (
                   <>
-                    <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
-                      <p className="break-words font-display text-4xl font-bold leading-none tracking-tight text-bone sm:text-5xl">
-                        {formatIdr(product.priceIdr)}
-                      </p>
-                      {usdPrice && (
-                        <p className="font-display text-2xl font-semibold leading-none text-steel sm:text-3xl">
-                          {usdPrice}
-                        </p>
-                      )}
-                    </div>
+                    <PriceCountUp priceIdr={product.priceIdr} usdRate={rate?.rate ?? null} />
                     {rateDate && (
                       <p className="mt-2 text-xs text-steel">Rate {rateDate}</p>
                     )}

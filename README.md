@@ -63,6 +63,13 @@ Sample data: 12 placeholder products (3 per category), all `coming_soon`, no pri
 
 IDR is the base price and displays with the `IDR` prefix (`IDR 149.000`). On product pages the approximate USD price (`≈ US$16.09`) sits on the same line beside the IDR price, with the rate date (`Rate 23 Dec 2026`) on the line below. USD is computed at build time as IDR converted with the rate from `open.er-api.com`, multiplied by 2 as the owner-set USD price. It disappears if the rate fetch fails or `currency.secondary` is `null` in `content/site.json`.
 
+### Motion
+
+- **View Transitions** (React `<ViewTransition>`, no library): clicking a product card morphs its cover photo into the product gallery main photo and back; changing catalog category, availability, sort, or page crossfades the product grid. Search typing does not crossfade. Unsupported browsers simply navigate/update instantly.
+- **Price count-up** (`components/PriceCountUp.tsx`): on product pages the IDR price and ≈ USD approximation count up once when the price block scrolls into view. SSR and no-JS show the final price; catalog cards stay static.
+- **anime.js text** (`animejs`): the product `<h1>` scrambles once into the real name (`components/ProductTitleScramble.tsx`), and the hero headline splits into words with a staggered rise (`components/HeadlineReveal.tsx`).
+- All of the above are disabled under `prefers-reduced-motion: reduce`; the final text and prices render without JavaScript.
+
 ## Sanity CMS
 
 The Studio is embedded at `/studio`. Without `NEXT_PUBLIC_SANITY_PROJECT_ID`, the site builds from local JSON and `/studio` shows setup steps.

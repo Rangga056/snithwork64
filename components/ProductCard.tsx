@@ -1,4 +1,6 @@
 import Image from 'next/image';
+import Link from 'next/link';
+import { ViewTransition } from 'react';
 import { CATEGORY_BY_SLUG } from '@/lib/categories';
 import { formatIdr } from '@/lib/currency';
 import type { Product } from '@/lib/types';
@@ -11,10 +13,11 @@ export function ProductCard({ product }: { product: Product }) {
 
   return (
     <article className="h-full">
-      <a
+      <Link
         href={`/products/${product.slug}`}
         className="group relative flex h-full flex-col overflow-hidden border border-white/12 bg-carbon-2 transition-[transform,border-color] duration-300 hover:-translate-y-1 hover:border-signal focus-visible:-translate-y-1 focus-visible:border-signal"
       >
+        <ViewTransition name={`product-photo-${product.slug}`} share="morph" default="none">
         <div className="relative aspect-[4/3] overflow-hidden bg-carbon-3">
           {cover ? (
             <Image
@@ -44,6 +47,7 @@ export function ProductCard({ product }: { product: Product }) {
             className="absolute bottom-0 left-0 h-[3px] w-0 bg-signal transition-[width] duration-300 ease-out group-hover:w-full group-focus-visible:w-full"
           />
         </div>
+        </ViewTransition>
 
         <div className="flex flex-1 flex-col px-3 pb-3 pt-3 sm:px-4 sm:pb-4 sm:pt-4">
           <div className="flex items-start justify-between gap-2 sm:gap-3">
@@ -74,7 +78,7 @@ export function ProductCard({ product }: { product: Product }) {
             )}
           </div>
         </div>
-      </a>
+      </Link>
     </article>
   );
 }
