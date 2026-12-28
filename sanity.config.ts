@@ -29,6 +29,57 @@ export default defineConfig({
         initial: siteOrigin,
         previewMode: { enable: '/api/draft-mode/enable' },
       },
+      resolve: {
+        mainDocuments: [
+          {
+            route: '/products/:slug',
+            filter: '_type == "product" && slug.current == $slug',
+            params: ({ params }) => ({ slug: params.slug }),
+          },
+          {
+            route: '/guides/:slug',
+            filter: '_type == "article" && slug.current == $slug',
+            params: ({ params }) => ({ slug: params.slug }),
+          },
+          {
+            route: ['/', '/how-to-order', '/guides', '/parts', '/accessories', '/decals', '/figures'],
+            type: 'siteSettings',
+          },
+        ],
+        locations: {
+          product: {
+            select: { name: 'name', slug: 'slug.current' },
+            resolve: (doc) =>
+              doc?.slug
+                ? {
+                    locations: [
+                      { title: String(doc.name || doc.slug), href: `/products/${doc.slug}` },
+                    ],
+                  }
+                : null,
+          },
+          article: {
+            select: { title: 'title', slug: 'slug.current' },
+            resolve: (doc) =>
+              doc?.slug
+                ? {
+                    locations: [
+                      { title: String(doc.title || doc.slug), href: `/guides/${doc.slug}` },
+                    ],
+                  }
+                : null,
+          },
+          siteSettings: {
+            select: {},
+            resolve: () => ({
+              locations: [
+                { title: 'Home', href: '/' },
+                { title: 'How to order', href: '/how-to-order' },
+              ],
+            }),
+          },
+        },
+      },
     }),
     visionTool(),
   ],

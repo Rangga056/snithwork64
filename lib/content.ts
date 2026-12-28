@@ -1,6 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { draftMode } from 'next/headers';
+import { stegaClean } from '@sanity/client/stega';
 import type { Build, Guide, HeroSlide, Product, SiteSettings, ThemePalette } from './types.ts';
 import { CATEGORY_SLUGS } from './types.ts';
 import { validateArticle, validateBuild, validateProduct, validateSite } from './validate.ts';
@@ -26,6 +27,7 @@ async function readClient() {
       token: process.env.SANITY_API_READ_TOKEN,
       perspective: 'drafts',
       useCdn: false,
+      stega: true,
     });
   }
   return sanityClient;
@@ -73,7 +75,7 @@ function normalizeSlides(raw: unknown): HeroSlide[] {
     .filter((s): s is Record<string, unknown> => typeof s === 'object' && s !== null)
     .map((s) => {
       const slide: HeroSlide = {
-        src: s.src as string,
+        src: stegaClean(s.src) as string,
         alt: s.alt as string,
         caption: typeof s.caption === 'string' ? s.caption : '',
       };
@@ -122,7 +124,7 @@ function mergeSanitySite(local: SiteSettings, raw: unknown): SiteSettings {
     const rawTheme = doc.theme as Record<string, unknown>;
     const theme: ThemePalette = { ...local.theme };
     for (const key of THEME_KEYS) {
-      const value = rawTheme[key];
+      const value = stegaClean(rawTheme[key]);
       if (isHexColor(value)) theme[key] = value.trim().toUpperCase();
     }
     merged.theme = theme;
@@ -142,12 +144,14 @@ function mergeSanitySite(local: SiteSettings, raw: unknown): SiteSettings {
       if (key === 'keywords') {
         if (Array.isArray(rawSeo.keywords) && rawSeo.keywords.length > 0) {
           const cleaned = rawSeo.keywords
+            .map((entry) => stegaClean(entry))
             .filter((entry): entry is string => typeof entry === 'string' && entry.trim().length > 0)
             .map((entry) => entry.trim());
           if (cleaned.length > 0) seo.keywords = cleaned;
         }
-      } else if (nonEmpty(rawSeo[key])) {
-        seo[key] = rawSeo[key].trim();
+      } else {
+        const value = stegaClean(rawSeo[key]);
+        if (nonEmpty(value)) seo[key] = value.trim();
       }
     }
     merged.seo = seo;
@@ -155,10 +159,10 @@ function mergeSanitySite(local: SiteSettings, raw: unknown): SiteSettings {
   if (typeof doc.contact === 'object' && doc.contact !== null) {
     const rawContact = doc.contact as Record<string, unknown>;
     const contact = { ...local.contact };
-    const number = normalizeWhatsAppNumber(rawContact.whatsappNumber);
+    const number = normalizeWhatsAppNumber(stegaClean(rawContact.whatsappNumber));
     if (number) contact.whatsappNumber = number;
     for (const key of ['facebook', 'instagram', 'tiktok', 'shopee'] as const) {
-      const value = rawContact[key];
+      const value = stegaClean(rawContact[key]);
       if (typeof value === 'string' && /^https?:\/\//.test(value.trim())) contact[key] = value.trim();
     }
     merged.contact = contact;
@@ -166,7 +170,7 @@ function mergeSanitySite(local: SiteSettings, raw: unknown): SiteSettings {
   if ('currencySecondary' in doc) {
     merged.currency = {
       base: 'IDR',
-      secondary: doc.currencySecondary === 'USD' ? 'USD' : null,
+      secondary: stegaClean(doc.currencySecondary) === 'USD' ? 'USD' : null,
     };
   }
   if (typeof doc.seasonal === 'object' && doc.seasonal !== null) {
@@ -229,19 +233,39 @@ function mergeSanitySite(local: SiteSettings, raw: unknown): SiteSettings {
 function mapSanityProducts(raw: unknown): Product[] {
   const docs = Array.isArray(raw) ? raw : [];
   return docs.map((doc) => {
-    const id =
-      typeof doc === 'object' && doc !== null
-        ? ((doc as Record<string, unknown>)._id ?? (doc as Record<string, unknown>).slug ?? 'unknown')
-        : 'unknown';
-    const normalized =
-      typeof doc === 'object' && doc !== null
-        ? {
-            ...(doc as Record<string, unknown>),
-            description: Array.isArray((doc as Record<string, unknown>).description)
-              ? (doc as Record<string, unknown>).description
-              : [],
-          }
-        : doc;
+    const entry =
+      typeof doc === 'object' && doc !== null ? (doc as Record<string, unknown>) : {};
+    const id = entry._id ?? entry.slug ?? 'unknown';
+    const clean = (value: unknown) =>
+      typeof value === 'string' ? stegaClean(value) : value;
+    const images = Array.isArray(entry.images)
+      ? entry.images.map((image) => {
+          if (typeof image !== 'object' || image === null) return image;
+          const item = image as Record<string, unknown>;
+          return { ...item, src: clean(item.src) };
+        })
+      : entry.images;
+    const keywords = Array.isArray(entry.keywords)
+      ? entry.keywords.map((keyword) => clean(keyword))
+      : entry.keywords;
+    const normalized: Record<string, unknown> = {
+      ...entry,
+      slug: clean(entry.slug),
+      category: clean(entry.category),
+      status: clean(entry.status),
+      scale: clean(entry.scale),
+      images,
+      description: Array.isArray(entry.description) ? entry.description : [],
+      waMessage: clean(entry.waMessage),
+      createdAt: clean(entry.createdAt),
+      updatedAt: clean(entry.updatedAt),
+      seoTitle: clean(entry.seoTitle),
+      seoDescription: clean(entry.seoDescription),
+      keywords,
+      shopeeUrl: clean(entry.shopeeUrl),
+      tokopediaUrl: clean(entry.tokopediaUrl),
+      tiktokShopUrl: clean(entry.tiktokShopUrl),
+    };
     return validateProduct(normalized, `sanity:product:${String(id)}`);
   });
 }
@@ -285,22 +309,24 @@ function mapSanityArticles(raw: unknown): Guide[] {
     const entry = typeof doc === 'object' && doc !== null ? (doc as Record<string, unknown>) : {};
     const id = entry._id ?? entry.slug ?? 'unknown';
     const normalized: Record<string, unknown> = {
-      slug: entry.slug,
+      slug: stegaClean(entry.slug),
       title: entry.title,
       excerpt: entry.excerpt,
-      publishedAt: entry.publishedAt,
+      publishedAt: stegaClean(entry.publishedAt),
       body: entry.body,
-      updatedAt: entry.updatedAt,
-      seoTitle: entry.seoTitle,
-      seoDescription: entry.seoDescription,
-      keywords: entry.keywords,
+      updatedAt: stegaClean(entry.updatedAt),
+      seoTitle: stegaClean(entry.seoTitle),
+      seoDescription: stegaClean(entry.seoDescription),
+      keywords: Array.isArray(entry.keywords)
+        ? entry.keywords.map((keyword) => stegaClean(keyword))
+        : entry.keywords,
     };
     if (typeof entry.category === 'string' && entry.category.length > 0) {
-      normalized.category = entry.category;
+      normalized.category = stegaClean(entry.category);
     }
     if (typeof entry.coverSrc === 'string' && entry.coverSrc.length > 0) {
       normalized.cover = {
-        src: entry.coverSrc,
+        src: stegaClean(entry.coverSrc),
         alt: entry.coverAlt,
         width: entry.coverWidth,
         height: entry.coverHeight,
@@ -351,7 +377,22 @@ function mapSanityBuilds(raw: unknown): Build[] {
   for (const doc of docs) {
     if (typeof doc !== 'object' || doc === null) continue;
     const entry = doc as Record<string, unknown>;
-    const normalized = { ...entry, id: entry._id };
+    const clean = (value: unknown) =>
+      typeof value === 'string' ? stegaClean(value) : value;
+    const images = Array.isArray(entry.images)
+      ? entry.images.map((image) => {
+          if (typeof image !== 'object' || image === null) return image;
+          const item = image as Record<string, unknown>;
+          return { ...item, src: clean(item.src) };
+        })
+      : entry.images;
+    const normalized = {
+      ...entry,
+      id: entry._id,
+      instagramUrl: clean(entry.instagramUrl),
+      publishedAt: clean(entry.publishedAt),
+      images,
+    };
     try {
       builds.push(validateBuild(normalized, `sanity:build:${String(entry._id ?? 'unknown')}`));
     } catch (error) {
