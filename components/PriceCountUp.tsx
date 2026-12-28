@@ -12,9 +12,11 @@ import { formatIdr, formatUsdApprox } from '@/lib/currency';
 export function PriceCountUp({
   priceIdr,
   usdRate,
+  delay = 0,
 }: {
   priceIdr: number;
   usdRate: number | null;
+  delay?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = usePrefersReducedMotion();
@@ -36,6 +38,7 @@ export function PriceCountUp({
       setValue(0);
       animation = animate(counter, {
         value: priceIdr,
+        delay,
         duration: 700,
         ease: 'out(3)',
         onUpdate: () => {
@@ -71,7 +74,7 @@ export function PriceCountUp({
       observer.disconnect();
       animation?.revert();
     };
-  }, [priceIdr, reduced]);
+  }, [priceIdr, delay, reduced]);
 
   return (
     <div ref={ref} className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1.5">

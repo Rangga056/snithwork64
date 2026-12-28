@@ -1,6 +1,14 @@
 'use client';
 
-import { startTransition, useEffect, useMemo, useState, ViewTransition, type ReactNode } from 'react';
+import {
+  startTransition,
+  useEffect,
+  useMemo,
+  useState,
+  ViewTransition,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import {
   CATALOG_SEARCH_MAX_LENGTH,
   CATALOG_SORTS,
@@ -94,6 +102,7 @@ function LedgerNote({
 
 export function ProductGrid({ products }: { products: Product[] }) {
   const [query, setQuery] = useState<CatalogQuery>(DEFAULT_QUERY);
+  const [animateResults, setAnimateResults] = useState(false);
 
   useEffect(() => {
     const apply = () => setQuery(withoutPriceRange(parseCatalogQuery(window.location.search)));
@@ -131,7 +140,10 @@ export function ProductGrid({ products }: { products: Product[] }) {
 
     // Search typing skips the view transition so the grid does not crossfade per keystroke.
     if (replace) setQuery(next);
-    else startTransition(() => setQuery(next));
+    else {
+      setAnimateResults(true);
+      startTransition(() => setQuery(next));
+    }
     const search = catalogQueryString(next);
     const url = `${window.location.pathname}${search ? `?${search}` : ''}#products`;
     if (replace) window.history.replaceState(null, '', url);
@@ -149,6 +161,7 @@ export function ProductGrid({ products }: { products: Product[] }) {
   };
 
   const resetFilters = () => {
+    setAnimateResults(true);
     startTransition(() => setQuery(DEFAULT_QUERY));
     window.history.pushState(null, '', `${window.location.pathname}#products`);
   };
@@ -357,9 +370,17 @@ export function ProductGrid({ products }: { products: Product[] }) {
       ) : (
         <>
           <ViewTransition key={resultsKey} name="catalog-results" share="auto" enter="auto" default="none">
-            <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
+            <ul
+              className={`mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 ${
+                animateResults ? 'catalog-stagger' : ''
+              }`}
+            >
               {page.items.map((product, index) => (
-                <li key={product.slug} className="h-full">
+                <li
+                  key={product.slug}
+                  className="h-full"
+                  style={{ '--stagger-index': index } as CSSProperties}
+                >
                   <Reveal className="h-full" delay={index % 4}>
                     <ProductCard product={product} />
                   </Reveal>

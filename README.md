@@ -68,6 +68,9 @@ IDR is the base price and displays with the `IDR` prefix (`IDR 149.000`). On pro
 - **View Transitions** (React `<ViewTransition>`, no library): clicking a product card morphs its cover photo into the product gallery main photo and back; changing catalog category, availability, sort, or page crossfades the product grid. Search typing does not crossfade. Unsupported browsers simply navigate/update instantly.
 - **Price count-up** (`components/PriceCountUp.tsx`): on product pages the IDR price and ≈ USD approximation count up once when the price block scrolls into view. SSR and no-JS show the final price; catalog cards stay static.
 - **anime.js text** (`animejs`): the product `<h1>` scrambles once into the real name (`components/ProductTitleScramble.tsx`), and the hero headline splits into words with a staggered rise (`components/HeadlineReveal.tsx`).
+- **Catalog and product interactions**: product cards swap to their second photo on hover/focus (desktop), catalog cards stagger in after a filter/sort/page change, and the product panel (tags, status, price plate, spec strip, CTA) enters on one `createTimeline` sequence in `components/ProductPanelMotion.tsx`.
+- **Scroll-driven reveals**: description paragraphs and spec rows use native CSS `animation-timeline: view()` inside `@supports` (no JS; static where unsupported).
+- **Product page extras**: the full-size gallery modal opens/closes with a scale/fade animation and supports 2× zoom (Zoom/Fit button or double-click) with pointer drag to pan; a copy-link button shows "Copied"/"Copy failed"; on mobile a sticky WhatsApp order bar slides up once the main CTA scrolls out of view.
 - All of the above are disabled under `prefers-reduced-motion: reduce`; the final text and prices render without JavaScript.
 
 ## Sanity CMS

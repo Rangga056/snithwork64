@@ -32,6 +32,16 @@ export function ProductCard({ product }: { product: Product }) {
               Photo coming soon
             </div>
           )}
+          {product.images[1] && (
+            <Image
+              src={product.images[1].src}
+              alt=""
+              aria-hidden="true"
+              fill
+              sizes="(min-width: 1024px) 320px, (min-width: 640px) 45vw, 50vw"
+              className="pointer-events-none hidden object-cover opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100 group-focus-visible:opacity-100 md:block motion-reduce:transition-none"
+            />
+          )}
 
           <div className="absolute left-2.5 top-2.5 hidden sm:left-3 sm:top-3 sm:block">
             <CategoryTag category={product.category} />

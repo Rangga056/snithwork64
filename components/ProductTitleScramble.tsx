@@ -17,7 +17,15 @@ function escapeHtml(value: string): string {
  * SSR renders the real product name. On mount the heading scrambles once and
  * settles back to the exact name; reduced-motion visitors never see the effect.
  */
-export function ProductTitleScramble({ name, className }: { name: string; className?: string }) {
+export function ProductTitleScramble({
+  name,
+  className,
+  delay = 0,
+}: {
+  name: string;
+  className?: string;
+  delay?: number;
+}) {
   const ref = useRef<HTMLHeadingElement>(null);
   const reduced = usePrefersReducedMotion();
 
@@ -39,6 +47,7 @@ export function ProductTitleScramble({ name, className }: { name: string; classN
           revealRate: 0.5,
           settleDuration: 250,
         }),
+        delay,
         onComplete: () => {
           el.textContent = name;
         },
@@ -51,7 +60,7 @@ export function ProductTitleScramble({ name, className }: { name: string; classN
       animation?.revert();
       el.textContent = name;
     };
-  }, [name, reduced]);
+  }, [name, delay, reduced]);
 
   return (
     <h1 ref={ref} className={className}>

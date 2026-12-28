@@ -40,10 +40,50 @@ export function ProductGallery({
   const closeRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const reduced = usePrefersReducedMotion();
+  const [closing, setClosing] = useState(false);
+  const [zoomed, setZoomed] = useState(false);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [panning, setPanning] = useState(false);
+  const closeTimerRef = useRef<number | null>(null);
+  const modalImageRef = useRef<HTMLDivElement>(null);
+  const zoomDragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    originX: number;
+    originY: number;
+  } | null>(null);
 
   const current = images.length > 0 ? Math.min(active, images.length - 1) : 0;
   const pad = String(images.length).length;
   const label = (value: number) => String(value).padStart(pad, '0');
+
+  const closeModal = () => {
+    if (!open || closing) return;
+    if (reduced || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setOpen(false);
+      return;
+    }
+    setClosing(true);
+    closeTimerRef.current = window.setTimeout(() => {
+      setOpen(false);
+      setClosing(false);
+    }, 160);
+  };
+
+  useEffect(
+    () => () => {
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    },
+    [],
+  );
+
+  useEffect(() => {
+    setZoomed(false);
+    setPan({ x: 0, y: 0 });
+    setPanning(false);
+    zoomDragRef.current = null;
+  }, [current, open]);
 
   useEffect(() => {
     const rail = railRef.current;
@@ -72,7 +112,7 @@ export function ProductGallery({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        setOpen(false);
+        closeModal();
         return;
       }
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -109,7 +149,9 @@ export function ProductGallery({
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [open, images.length]);
+    // closeModal only reads open/closing/reduced from this render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, closing, images.length, reduced]);
 
   if (images.length === 0) {
     return (
@@ -124,6 +166,67 @@ export function ProductGallery({
 
   const arrowClass =
     'inline-flex h-11 w-11 shrink-0 items-center justify-center border border-white/15 bg-carbon-2 text-bone transition-colors hover:border-signal hover:text-signal disabled:cursor-not-allowed disabled:border-white/5 disabled:text-steel/40 disabled:hover:border-white/5 disabled:hover:text-steel/40';
+
+  const toggleZoom = () => {
+    const next = !zoomed;
+    setZoomed(next);
+    if (!next) {
+      setPan({ x: 0, y: 0 });
+      zoomDragRef.current = null;
+      setPanning(false);
+    }
+  };
+
+  const clampPan = (x: number, y: number) => {
+    const rect = modalImageRef.current?.getBoundingClientRect();
+    if (!rect) return { x, y };
+    const maxX = rect.width / 2;
+    const maxY = rect.height / 2;
+    return {
+      x: Math.max(-maxX, Math.min(maxX, x)),
+      y: Math.max(-maxY, Math.min(maxY, y)),
+    };
+  };
+
+  const onZoomPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!zoomed || event.button !== 0) return;
+    event.preventDefault();
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // Synthetic pointers cannot be captured; dragging still works while over the image.
+    }
+    zoomDragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: pan.x,
+      originY: pan.y,
+    };
+    setPanning(true);
+  };
+
+  const onZoomPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = zoomDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    event.preventDefault();
+    setPan(
+      clampPan(
+        drag.originX + event.clientX - drag.startX,
+        drag.originY + event.clientY - drag.startY,
+      ),
+    );
+  };
+
+  const endZoomDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = zoomDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    zoomDragRef.current = null;
+    setPanning(false);
+  };
 
   // Mouse/pen drag scrolling; touch devices use native horizontal panning.
   // Pointer capture starts only after the drag threshold so normal clicks
@@ -326,9 +429,11 @@ export function ProductGallery({
           return createPortal(
             <div
               role="presentation"
-              className="fixed inset-0 z-[100] flex items-center justify-center bg-carbon/80 p-4 sm:p-6"
+              className={`gallery-overlay fixed inset-0 z-[100] flex items-center justify-center bg-carbon/80 p-4 sm:p-6 ${
+                closing ? 'is-closing pointer-events-none' : ''
+              }`}
               onClick={(event) => {
-                if (event.target === event.currentTarget) setOpen(false);
+                if (event.target === event.currentTarget) closeModal();
               }}
             >
               <div
@@ -337,34 +442,64 @@ export function ProductGallery({
                 aria-modal="true"
                 aria-label={`${name} photo ${current + 1} of ${images.length}, full size`}
                 style={dialogStyle}
-                className="flex max-h-[90vh] flex-col overflow-hidden border border-white/20 bg-carbon-2"
+                className="gallery-dialog flex max-h-[90vh] flex-col overflow-hidden border border-white/20 bg-carbon-2"
               >
                 <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 px-3 py-2 sm:px-4">
                   <p className="min-w-0 truncate font-display text-xs font-bold uppercase tracking-[0.16em] text-bone">
                     {name}
                   </p>
-                  <button
-                    ref={closeRef}
-                    type="button"
-                    onClick={() => setOpen(false)}
-                    aria-label="Close full-size photo"
-                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-white/15 bg-carbon/85 text-bone transition-colors hover:border-signal hover:text-signal motion-reduce:transition-none"
-                  >
-                    <CloseIcon width={18} height={18} />
-                  </button>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={toggleZoom}
+                      aria-pressed={zoomed}
+                      aria-label={zoomed ? 'Zoom out photo' : 'Zoom in photo'}
+                      className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 border border-white/15 bg-carbon/85 px-2.5 font-display text-xs font-bold uppercase tracking-[0.14em] text-bone transition-colors hover:border-signal hover:text-signal motion-reduce:transition-none"
+                    >
+                      <ExpandIcon width={16} height={16} />
+                      <span className="hidden sm:inline">{zoomed ? 'Fit' : 'Zoom'}</span>
+                    </button>
+                    <button
+                      ref={closeRef}
+                      type="button"
+                      onClick={closeModal}
+                      aria-label="Close full-size photo"
+                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-white/15 bg-carbon/85 text-bone transition-colors hover:border-signal hover:text-signal motion-reduce:transition-none"
+                    >
+                      <CloseIcon width={18} height={18} />
+                    </button>
+                  </div>
                 </div>
 
                 <div
-                  className="relative w-full shrink-0 bg-carbon"
+                  ref={modalImageRef}
+                  className={`relative w-full shrink-0 touch-none overflow-hidden bg-carbon ${
+                    zoomed ? (panning ? 'cursor-grabbing' : 'cursor-grab') : ''
+                  }`}
                   style={{ aspectRatio: `${imageWidth} / ${imageHeight}` }}
+                  onPointerDown={onZoomPointerDown}
+                  onPointerMove={onZoomPointerMove}
+                  onPointerUp={endZoomDrag}
+                  onPointerCancel={endZoomDrag}
+                  onDragStart={(event) => event.preventDefault()}
+                  onDoubleClick={toggleZoom}
                 >
-                  <Image
-                    src={image.src}
-                    alt={image.alt}
-                    fill
-                    sizes="100vw"
-                    className="object-contain"
-                  />
+                  <div
+                    className={`absolute inset-0 select-none ${
+                      panning ? '' : 'transition-transform duration-200 ease-out motion-reduce:transition-none'
+                    }`}
+                    style={{
+                      transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoomed ? 2 : 1})`,
+                    }}
+                  >
+                    <Image
+                      src={image.src}
+                      alt={image.alt}
+                      fill
+                      sizes="100vw"
+                      className="object-contain"
+                    />
+                  </div>
                 </div>
 
               <div className="flex shrink-0 items-center justify-between gap-2 border-t border-white/10 px-3 py-2 sm:gap-3 sm:px-4">

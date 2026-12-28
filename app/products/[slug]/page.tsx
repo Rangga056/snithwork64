@@ -1,11 +1,14 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { CopyLinkButton } from '@/components/CopyLinkButton';
 import { Footer } from '@/components/Footer';
 import { Marquee } from '@/components/Marquee';
 import { Navbar } from '@/components/Navbar';
 import { PageBackdrop } from '@/components/PageBackdrop';
 import { PriceCountUp } from '@/components/PriceCountUp';
 import { ProductGallery } from '@/components/ProductGallery';
+import { ProductMobileCta } from '@/components/ProductMobileCta';
+import { ProductPanelMotion } from '@/components/ProductPanelMotion';
 import { ProductStrip } from '@/components/ProductStrip';
 import { ProductTitleScramble } from '@/components/ProductTitleScramble';
 import { Snowfall } from '@/components/Snowfall';
@@ -107,6 +110,15 @@ export default async function ProductPage({ params }: PageProps) {
           ? 'Pre-order on WhatsApp'
           : 'Order on WhatsApp';
 
+  const mobileLabel =
+    product.status === 'coming_soon'
+      ? 'Notify me'
+      : product.status === 'sold'
+        ? 'Ask restock'
+        : product.status === 'preorder'
+          ? 'Pre-order'
+          : 'Order now';
+
   const rateDate = rate ? formatRateDate(rate.updatedAt) : null;
 
   const scale = product.scale;
@@ -206,7 +218,7 @@ export default async function ProductPage({ params }: PageProps) {
       <Navbar site={site} />
 
       <main id="main" className="flex-1">
-        <div className="mx-auto max-w-7xl px-5 py-6 sm:px-8 sm:py-8">
+        <div className="mx-auto max-w-7xl px-5 pb-24 pt-6 sm:px-8 sm:pb-8 sm:pt-8 md:pb-8">
           <nav aria-label="Breadcrumb" className="border-b border-white/10">
             <ol className="flex flex-wrap items-center text-xs font-medium uppercase tracking-[0.12em] text-steel">
               <li>
@@ -250,8 +262,8 @@ export default async function ProductPage({ params }: PageProps) {
               <ProductGallery images={product.images} name={product.name} slug={product.slug} />
             </div>
 
-            <div className="flex min-w-0 flex-col">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <ProductPanelMotion>
+              <div data-enter="0" className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <a
                   href={`/?category=${category.slug}#products`}
                   className="inline-flex min-h-11 items-center"
@@ -263,14 +275,15 @@ export default async function ProductPage({ params }: PageProps) {
 
               <ProductTitleScramble
                 name={product.name}
+                delay={60}
                 className="mt-2 break-words font-display text-5xl font-bold uppercase leading-[0.86] tracking-tight text-bone sm:text-6xl xl:text-7xl"
               />
 
-              <p className="mt-4 max-w-md border-l-2 border-white/15 pl-3 text-sm leading-relaxed text-steel">
+              <p data-enter="90" className="mt-4 max-w-md border-l-2 border-white/15 pl-3 text-sm leading-relaxed text-steel">
                 {STATUS_DETAIL[product.status]}
               </p>
 
-              <div className="relative mt-7 border-y border-white/10 bg-carbon-2 py-5 pl-5 pr-7 sm:pl-6">
+              <div data-enter="180" className="relative mt-7 border-y border-white/10 bg-carbon-2 py-5 pl-5 pr-7 sm:pl-6">
                 <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px] bg-signal" />
                 <span
                   aria-hidden="true"
@@ -281,7 +294,7 @@ export default async function ProductPage({ params }: PageProps) {
                 </p>
                 {product.priceIdr != null ? (
                   <>
-                    <PriceCountUp priceIdr={product.priceIdr} usdRate={rate?.rate ?? null} />
+                    <PriceCountUp priceIdr={product.priceIdr} usdRate={rate?.rate ?? null} delay={220} />
                     {rateDate && (
                       <p className="mt-2 text-xs text-steel">Rate {rateDate}</p>
                     )}
@@ -299,6 +312,7 @@ export default async function ProductPage({ params }: PageProps) {
               </div>
 
               <dl
+                data-enter="300"
                 className={`mt-6 grid ${scale ? 'grid-cols-3' : 'grid-cols-2'} border-y border-white/10`}
               >
                 <div className="py-3.5 pr-3">
@@ -332,7 +346,7 @@ export default async function ProductPage({ params }: PageProps) {
               {product.description.length > 0 && (
                 <div className="mt-6 space-y-3 text-sm leading-relaxed text-steel">
                   {product.description.map((paragraph, index) => (
-                    <p key={index}>{paragraph}</p>
+                    <p key={index} className="scroll-reveal">{paragraph}</p>
                   ))}
                 </div>
               )}
@@ -350,7 +364,7 @@ export default async function ProductPage({ params }: PageProps) {
                     {product.specs.map((spec, index) => (
                       <div
                         key={`${spec.label}-${index}`}
-                        className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-x-4 border-b border-white/10 py-2.5"
+                        className="scroll-reveal grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-x-4 border-b border-white/10 py-2.5"
                       >
                         <dt className="font-display text-[11px] font-bold uppercase tracking-[0.16em] text-steel">
                           {spec.label}
@@ -362,7 +376,7 @@ export default async function ProductPage({ params }: PageProps) {
                 </section>
               )}
 
-              <div className="mt-8">
+              <div id="product-cta" data-enter="560" className="mt-8">
                 <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                   <a
                     href={primaryHref}
@@ -380,12 +394,13 @@ export default async function ProductPage({ params }: PageProps) {
                   >
                     Ask about this item
                   </a>
+                  <CopyLinkButton />
                 </div>
                 <p className="mt-3 text-xs leading-relaxed text-steel">
                   Opens WhatsApp with a pre-filled message. No payment is taken on this site.
                 </p>
               </div>
-            </div>
+            </ProductPanelMotion>
           </div>
 
           {similar.length > 0 && (
@@ -417,6 +432,7 @@ export default async function ProductPage({ params }: PageProps) {
         </div>
       </main>
 
+      <ProductMobileCta priceIdr={product.priceIdr} href={primaryHref} label={mobileLabel} />
       <Footer site={site} />
     </div>
   );
