@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { CopyLinkButton } from '@/components/CopyLinkButton';
 import { Footer } from '@/components/Footer';
 import { Marquee } from '@/components/Marquee';
 import { Navbar } from '@/components/Navbar';
@@ -11,7 +10,7 @@ import { ProductMobileCta } from '@/components/ProductMobileCta';
 import { ProductPanelMotion } from '@/components/ProductPanelMotion';
 import { ProductStrip } from '@/components/ProductStrip';
 import { ProductTitleScramble } from '@/components/ProductTitleScramble';
-import { Snowfall } from '@/components/Snowfall';
+import { ShareButton } from '@/components/ShareButton';
 import { CategoryTag, StatusTag } from '@/components/StockTag';
 import { CATEGORY_BY_SLUG } from '@/lib/categories';
 import { getProduct, getProducts, getSiteSettings } from '@/lib/content';
@@ -121,6 +120,14 @@ export default async function ProductPage({ params }: PageProps) {
 
   const rateDate = rate ? formatRateDate(rate.updatedAt) : null;
 
+  const marketplaces = [
+    { label: 'Shopee', href: product.shopeeUrl },
+    { label: 'Tokopedia', href: product.tokopediaUrl },
+    { label: 'TikTok Shop', href: product.tiktokShopUrl },
+  ].filter((entry): entry is { label: string; href: string } =>
+    Boolean(entry.href && entry.href.length > 0),
+  );
+
   const scale = product.scale;
 
   const availability =
@@ -193,7 +200,7 @@ export default async function ProductPage({ params }: PageProps) {
         '@type': 'ListItem',
         position: 3,
         name: category.label,
-        item: `${baseUrl}/?category=${category.slug}#products`,
+        item: `${baseUrl}${category.path}`,
       },
       { '@type': 'ListItem', position: 4, name: product.name, item: productUrl },
     ],
@@ -210,7 +217,6 @@ export default async function ProductPage({ params }: PageProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd).replace(/</g, '\\u003c') }}
       />
       <PageBackdrop />
-      <Snowfall />
       <a href="#main" className="skip-link">
         Skip to content
       </a>
@@ -242,7 +248,7 @@ export default async function ProductPage({ params }: PageProps) {
               </li>
               <li>
                 <a
-                  href={`/?category=${category.slug}#products`}
+                  href={category.path}
                   className="inline-flex min-h-11 min-w-11 items-center justify-center transition-colors hover:text-bone"
                 >
                   {category.label}
@@ -265,7 +271,7 @@ export default async function ProductPage({ params }: PageProps) {
             <ProductPanelMotion>
               <div data-enter="0" className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <a
-                  href={`/?category=${category.slug}#products`}
+                  href={category.path}
                   className="inline-flex min-h-11 items-center"
                 >
                   <CategoryTag category={product.category} />
@@ -394,10 +400,34 @@ export default async function ProductPage({ params }: PageProps) {
                   >
                     Ask about this item
                   </a>
-                  <CopyLinkButton />
+                  <ShareButton title={product.name} />
                 </div>
+                {marketplaces.length > 0 && (
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <span className="font-display text-[11px] font-bold uppercase tracking-[0.16em] text-steel">
+                      Also on
+                    </span>
+                    {marketplaces.map((marketplace) => (
+                      <a
+                        key={marketplace.label}
+                        href={marketplace.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-11 items-center border border-white/15 bg-carbon-2 px-3 font-display text-xs font-bold uppercase tracking-[0.12em] text-bone transition-colors hover:border-signal hover:text-signal"
+                      >
+                        {marketplace.label}
+                      </a>
+                    ))}
+                  </div>
+                )}
                 <p className="mt-3 text-xs leading-relaxed text-steel">
-                  Opens WhatsApp with a pre-filled message. No payment is taken on this site.
+                  Opens WhatsApp with a pre-filled message. No payment is taken on this site.{' '}
+                  <a
+                    href="/how-to-order"
+                    className="underline decoration-white/25 underline-offset-4 transition-colors hover:text-bone"
+                  >
+                    How ordering works
+                  </a>
                 </p>
               </div>
             </ProductPanelMotion>

@@ -1,4 +1,5 @@
 import type { SiteSettings } from '@/lib/types';
+import { CATEGORIES } from '@/lib/categories';
 import { waHref } from '@/lib/whatsapp';
 import { BrandLogo } from './BrandLogo';
 
@@ -16,7 +17,7 @@ export function Footer({ site }: { site: SiteSettings }) {
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 py-8 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-4">
           <a href="/" aria-label="snithwork64 home" className="inline-flex min-h-11 items-center">
-            <BrandLogo className="w-[104px]" />
+            <BrandLogo seasonal={site.seasonal.christmasLogo} className="w-[104px]" />
           </a>
           <p className="text-sm text-steel">{site.footerText}</p>
         </div>
@@ -29,6 +30,15 @@ export function Footer({ site }: { site: SiteSettings }) {
               className="inline-flex min-h-11 min-w-11 items-center justify-center transition-colors hover:text-bone"
             >
               {item.label}
+            </a>
+          ))}
+          {CATEGORIES.map((category) => (
+            <a
+              key={category.slug}
+              href={category.path}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center transition-colors hover:text-bone"
+            >
+              {category.plural}
             </a>
           ))}
           {socials.map((social) => (

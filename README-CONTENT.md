@@ -5,9 +5,11 @@ The site reads content from Sanity when `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEX
 ## Option A: Sanity Studio (recommended after setup)
 
 1. Open the Studio at `/studio`.
-2. Edit **Site Settings** to change the hero headline, subheadline, hero slides, marquee texts, footer text, and the secondary USD currency toggle. Brand, nav, and contact links stay in `content/site.json`.
-3. Edit or create **Product** documents: name, slug, category, status, price in IDR, scale, description lines, optional specifications (label/value rows), recommended flag, optional custom WhatsApp message, and any number of photos. Slugs must be unique; duplicating a product requires generating a new slug for the copy.
-4. Publish. Vercel rebuilds on publish (or redeploy manually). While zero products are published in Sanity, the 12 local placeholder products stay visible.
+2. Edit **Site Settings** to change the hero headline, subheadline, hero slides, marquee texts, footer text, secondary USD currency toggle, **Seasonal** toggles (snowfall, Christmas logo), and **How to order & FAQ** content (intro, steps, payment methods, shipping note, FAQ). Brand, nav, and contact links stay in `content/site.json`.
+3. Edit or create **Product** documents: name, slug, category, status, price in IDR, scale, description lines, optional specifications (label/value rows), recommended flag, optional custom WhatsApp message, optional Shopee/Tokopedia/TikTok Shop URLs, and any number of photos. Slugs must be unique; duplicating a product requires generating a new slug for the copy.
+4. **Guides** documents power `/guides` and `/guides/<slug>` (title, slug, excerpt, optional cover, category, Portable Text body, SEO fields). Three starter guides are included in `content/articles/` and can be seeded with `npm run seed:sanity -- --articles`.
+5. **Builds** documents power `/built` (title, builder name, optional Instagram URL, caption, photos with alt text). The page shows an empty state until real builds are added.
+6. Publish. Vercel rebuilds on publish (or redeploy manually). While zero products are published in Sanity, the 12 local placeholder products stay visible.
 
 ## Option B: JSON files in this repo
 

@@ -6,7 +6,7 @@ import type { Product } from '../lib/types.ts';
 import { getSimilar, getRecommended } from '../lib/recommend.ts';
 import { WHATSAPP_NUMBER, normalizeWhatsAppNumber, waHref, waLink, productMessage, askMessage } from '../lib/whatsapp.ts';
 import { formatIdr, usdValue, formatUsdApprox, formatRateDate } from '../lib/currency.ts';
-import { validateProduct, validateSite } from '../lib/validate.ts';
+import { validateArticle, validateBuild, validateProduct, validateSite } from '../lib/validate.ts';
 import { DEFAULT_THEME, themeStyle } from '../lib/theme.ts';
 import { DEFAULT_SEO } from '../lib/seo.ts';
 import {
@@ -319,4 +319,123 @@ test('catalog: filter, sort, paginate, and URL params', () => {
   assert.deepEqual(getPageItems(1, 5), [1, 2, 3, 4, 5]);
   assert.deepEqual(getPageItems(5, 12), [1, 'ellipsis', 4, 5, 6, 'ellipsis', 12]);
   assert.deepEqual(getPageItems(1, 8), [1, 2, 'ellipsis', 8]);
+});
+
+test('validateProduct: marketplace URLs are optional http(s) URLs', () => {
+  const base = {
+    slug: 'part-01',
+    name: 'Part 01',
+    category: 'part',
+    priceIdr: 149000,
+    status: 'ready',
+    images: [{ src: '/a.svg', alt: 'a' }],
+    description: [],
+  };
+  const withLinks = validateProduct(
+    {
+      ...base,
+      shopeeUrl: ' https://shopee.co.id/product/1 ',
+      tokopediaUrl: 'https://www.tokopedia.com/x',
+      tiktokShopUrl: null,
+    },
+    'test',
+  );
+  assert.equal(withLinks.shopeeUrl, 'https://shopee.co.id/product/1');
+  assert.equal(withLinks.tokopediaUrl, 'https://www.tokopedia.com/x');
+  assert.equal('tiktokShopUrl' in withLinks, false);
+  assert.throws(() => validateProduct({ ...base, shopeeUrl: 'shopee.co.id/x' }, 'test'), /shopeeUrl/);
+  assert.throws(() => validateProduct({ ...base, tokopediaUrl: 123 }, 'test'), /tokopediaUrl/);
+});
+
+test('validateSite: seasonal defaults true and help accepts defaults; invalid values fail', () => {
+  const site = JSON.parse(readFileSync(path.join(process.cwd(), 'content', 'site.json'), 'utf8'));
+  const parsed = validateSite(site, 'content/site.json');
+  assert.deepEqual(parsed.seasonal, { snow: true, christmasLogo: true });
+  assert.ok(parsed.help.steps.length >= 3);
+  assert.ok(parsed.help.faq.length >= 5);
+
+  const off = validateSite({ ...site, seasonal: { snow: false, christmasLogo: false } }, 'test');
+  assert.deepEqual(off.seasonal, { snow: false, christmasLogo: false });
+
+  const defaults = validateSite({ ...site, seasonal: undefined, help: undefined }, 'test');
+  assert.deepEqual(defaults.seasonal, { snow: true, christmasLogo: true });
+  assert.ok(defaults.help.faq.length > 0);
+
+  assert.throws(() => validateSite({ ...site, seasonal: { snow: 'yes' } }, 'test'), /seasonal\.snow/);
+  assert.throws(() => validateSite({ ...site, help: { ...site.help, faq: [] } }, 'test'), /help\.faq/);
+  assert.throws(
+    () => validateSite({ ...site, help: { ...site.help, steps: [{ title: '', body: 'x' }] } }, 'test'),
+    /help\.steps\[0\]\.title/,
+  );
+});
+
+test('validateArticle: valid guide, optional fields, rejects bad blocks', () => {
+  const base = {
+    slug: 'test-guide',
+    title: 'Test Guide',
+    excerpt: 'Short summary.',
+    publishedAt: '2026-12-10T09:00:00.000Z',
+    body: [{ _type: 'block', _key: 'a', style: 'normal', children: [{ _type: 'span', text: 'Hello', marks: [] }], markDefs: [] }],
+  };
+  const ok = validateArticle(base, 'test');
+  assert.equal(ok.slug, 'test-guide');
+  assert.equal(ok.category, undefined);
+  assert.equal(ok.cover, undefined);
+
+  const withOptional = validateArticle(
+    {
+      ...base,
+      category: 'decal',
+      cover: { src: 'https://cdn.sanity.io/x.jpg', alt: 'Cover', width: 1200, height: 630 },
+      keywords: ['decal', 'guide'],
+      seoTitle: 'SEO',
+    },
+    'test',
+  );
+  assert.equal(withOptional.category, 'decal');
+  assert.equal(withOptional.cover?.alt, 'Cover');
+  assert.deepEqual(withOptional.keywords, ['decal', 'guide']);
+
+  assert.throws(() => validateArticle({ ...base, body: [] }, 'test'), /body/);
+  assert.throws(() => validateArticle({ ...base, body: ['text'] }, 'test'), /body\[0\]/);
+  assert.throws(() => validateArticle({ ...base, category: 'shoes' }, 'test'), /category/);
+  assert.throws(() => validateArticle({ ...base, publishedAt: 'nope' }, 'test'), /publishedAt/);
+  assert.throws(() => validateArticle({ ...base, cover: { src: '/x.jpg', alt: '' } }, 'test'), /cover\.alt/);
+});
+
+test('validateBuild: requires title, builder, caption, image and date', () => {
+  const base = {
+    title: 'Skyline build',
+    builderName: 'Rani',
+    caption: 'Finished with Snithwork64 decals.',
+    publishedAt: '2026-12-20T09:00:00.000Z',
+    images: [{ src: 'https://cdn.sanity.io/x.jpg', alt: 'Rear quarter' }],
+  };
+  const ok = validateBuild({ ...base, id: 'build-1', instagramUrl: 'https://instagram.com/x' }, 'test');
+  assert.equal(ok.id, 'build-1');
+  assert.equal(ok.instagramUrl, 'https://instagram.com/x');
+  assert.equal(ok.images.length, 1);
+
+  assert.throws(() => validateBuild({ ...base, title: ' ' }, 'test'), /title/);
+  assert.throws(() => validateBuild({ ...base, images: [] }, 'test'), /images/);
+  assert.throws(() => validateBuild({ ...base, instagramUrl: 'instagram.com/x' }, 'test'), /instagramUrl/);
+  assert.throws(() => validateBuild({ ...base, publishedAt: 'today' }, 'test'), /publishedAt/);
+});
+
+test('local content: articles and site help pass validation', () => {
+  const root = process.cwd();
+  const site = JSON.parse(readFileSync(path.join(root, 'content', 'site.json'), 'utf8'));
+  const help = validateSite(site, 'content/site.json').help;
+  assert.equal(help.steps.length, 4);
+  assert.equal(help.faq.length, 6);
+
+  const dir = path.join(root, 'content', 'articles');
+  const files = readdirSync(dir).filter((f) => f.endsWith('.json'));
+  assert.equal(files.length, 3);
+  for (const file of files) {
+    const raw = JSON.parse(readFileSync(path.join(dir, file), 'utf8'));
+    const a = validateArticle(raw, `content/articles/${file}`);
+    assert.equal(a.slug, file.replace(/\.json$/, ''));
+    assert.ok(a.body.length > 0);
+  }
 });

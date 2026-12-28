@@ -59,6 +59,37 @@ export interface CatalogPage {
   endIndex: number;
 }
 
+export interface CatalogPayload {
+  page: CatalogPage;
+  counts: Record<CatalogCategory, number>;
+}
+
+export const DEFAULT_CATALOG_QUERY: CatalogQuery = {
+  category: 'all',
+  status: 'all',
+  q: '',
+  minPrice: null,
+  maxPrice: null,
+  sort: DEFAULT_CATALOG_SORT,
+  page: 1,
+};
+
+export function catalogQueryKey(query: CatalogQuery): string {
+  return `${query.category}|${query.status}|${query.sort}|${query.page}`;
+}
+
+export function catalogPayload(products: Product[], query: CatalogQuery): CatalogPayload {
+  const counts: Record<CatalogCategory, number> = {
+    all: products.length,
+    part: 0,
+    accessories: 0,
+    decal: 0,
+    figure: 0,
+  };
+  for (const product of products) counts[product.category] += 1;
+  return { page: getCatalogPage(products, query), counts };
+}
+
 export function isCatalogSort(value: unknown): value is CatalogSort {
   return typeof value === 'string' && CATALOG_SORTS.some((sort) => sort.value === value);
 }

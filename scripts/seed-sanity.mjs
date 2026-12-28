@@ -86,7 +86,41 @@ function imageRef(assetId) {
   return { _type: 'image', asset: { _type: 'reference', _ref: assetId } };
 }
 
+async function seedArticles() {
+  const dir = path.join(root, 'content', 'articles');
+  const articles = readdirSync(dir)
+    .filter((name) => name.endsWith('.json'))
+    .sort()
+    .map((file) => readJson(path.join('content', 'articles', file)));
+
+  const docs = articles.map((article) => ({
+    _id: `article-${article.slug}`,
+    _type: 'article',
+    title: article.title,
+    slug: { _type: 'slug', current: article.slug },
+    excerpt: article.excerpt,
+    ...(article.category ? { category: article.category } : {}),
+    publishedAt: article.publishedAt,
+    body: article.body,
+    ...(article.seoTitle ? { seoTitle: article.seoTitle } : {}),
+    ...(article.seoDescription ? { seoDescription: article.seoDescription } : {}),
+    ...(article.keywords ? { keywords: article.keywords } : {}),
+  }));
+
+  const tx = client.transaction();
+  for (const doc of docs) tx.createIfNotExists(doc);
+  const result = await tx.commit();
+  console.log(
+    `Seeded ${docs.length} starter guide(s) with createIfNotExists (existing articles untouched). Transaction: ${result.transactionId}`,
+  );
+}
+
 async function main() {
+  if (process.argv.includes('--articles')) {
+    await seedArticles();
+    return;
+  }
+
   const existing = await client.fetch(
     '{"products": count(*[_type == "product"]), "settings": count(*[_type == "siteSettings"])}',
   );

@@ -23,8 +23,9 @@ npm run test       # pure logic checks (recommendations, WhatsApp, currency, val
 
 All editable content sits outside the components:
 
-- `content/site.json`: marquee lines, hero headline and subheadline, hero slides, socials, currency toggle, footer line.
+- `content/site.json`: marquee lines, hero headline and subheadline, hero slides, socials, currency toggle, footer line, seasonal toggles (`seasonal.snow`, `seasonal.christmasLogo`), and the How to order/FAQ content (`help`).
 - `content/products/<slug>.json`: one file per product. `slug` is the URL (`/products/<slug>`).
+- `content/articles/<slug>.json`: local fallback guides shown at `/guides/<slug>` (Portable Text body); used when Sanity has no published guides.
 - `public/products/<slug>/`: product photos when editing locally; placeholders live in `public/products/placeholders/`.
 
 Product fields:
@@ -81,7 +82,7 @@ The Studio is embedded at `/studio`. Without `NEXT_PUBLIC_SANITY_PROJECT_ID`, th
 2. Add CORS origins `http://localhost:3000` and `https://snithwork64.vercel.app`.
 3. Set `NEXT_PUBLIC_SANITY_PROJECT_ID` (and `NEXT_PUBLIC_SANITY_DATASET` if not `production`) in `.env.local` and in Vercel.
 4. Deploy, open `/studio`, sign in, and fill the **Site settings** document and **Products**.
-5. In Vercel, create a Deploy Hook (Settings → Git → Deploy Hooks) and paste its URL into a Sanity webhook (API → Webhooks, trigger on create/update/delete, filter `_type in ["product", "siteSettings"]`). Publishing in Studio then rebuilds the static site.
+5. In Vercel, create a Deploy Hook (Settings → Git → Deploy Hooks) and paste its URL into a Sanity webhook (API → Webhooks, trigger on create/update/delete, filter `_type in ["product", "siteSettings", "article", "build"]`). Publishing in Studio then rebuilds the static site.
 
 ### Seed the placeholder products and site settings
 
@@ -92,6 +93,7 @@ The Studio is embedded at `/studio`. Without `NEXT_PUBLIC_SANITY_PROJECT_ID`, th
    `SANITY_API_WRITE_TOKEN=sk...`
 3. Run `npm run seed:sanity`. Open `/studio`; the 12 products and the Site settings document are now editable there. You can delete the token from `.env.local` and revoke it in Sanity afterwards.
 4. The script refuses to overwrite existing documents. To reset the placeholders later, run `npm run seed:sanity -- --force` (it replaces the 12 `product-<slug>` documents and `siteSettings`; products added by hand are untouched).
+5. To add the three starter guides (waterslide decals, scale comparison, choosing wheels/parts) to Sanity Studio, run `npm run seed:sanity -- --articles`. It uses `createIfNotExists` for `article-<slug>` documents only and never overwrites existing guides or other content.
 
 After seeding, the live site uses the Sanity products. Publishing changes in Studio triggers the webhook/Deploy Hook; if no webhook is configured yet, redeploy in Vercel after publishing.
 
@@ -190,7 +192,7 @@ Site settings fall back to `content/site.json` for any empty field. Brand name, 
 #### If a change does not appear on the live site
 
 1. Check that the document was **Published**, not just saved as a draft.
-2. Check the Sanity webhook (sanity.io/manage → project → API → Webhooks) points at the Vercel Deploy Hook, triggers on create/update/delete, and the filter includes `_type in ["product", "siteSettings"]`.
+2. Check the Sanity webhook (sanity.io/manage → project → API → Webhooks) points at the Vercel Deploy Hook, triggers on create/update/delete, and the filter includes `_type in ["product", "siteSettings", "article", "build"]`.
 3. Check Vercel → Deployments for a new build; open its log if it failed.
 4. If Sanity is unreachable at build time or returns zero products, the build logs a warning and falls back to the local `content/` files. Check the build log for `[content]` lines.
 
@@ -199,7 +201,34 @@ Data behaviour:
 - Site settings: Sanity fields override the matching local `content/site.json` fields when non-empty. Socials, nav, and contact stay in `content/site.json`.
 - Products: if Sanity is configured and returns at least one product, those are used. If Sanity is not configured, fails, or has zero products, the local 12 placeholder products are shown so the catalog is never blank while it is being stocked.
 
-Schemas: `sanity/schemaTypes/product.ts` and `sanity/schemaTypes/siteSettings.ts`. Queries: `sanity/queries.ts`.
+Schemas: `sanity/schemaTypes/{product,article,build,siteSettings}.ts`. Queries: `sanity/queries.ts`.
+
+## Content pages and navigation
+
+- `/how-to-order`: ordering steps, payment methods, shipping note, and FAQ (native `<details>`) from **Site settings → How to order & FAQ** (or `content/site.json` `help`), with `FAQPage` + `BreadcrumbList` JSON-LD. Linked from the nav and near the product WhatsApp buttons.
+- `/built`: "Built with Snithwork64" gallery from Sanity **Builds** documents (title, builder, optional Instagram URL, caption, one or more photos with alt text). No fake entries: until builds exist the page shows an empty state with a CTA to submit photos.
+- `/parts`, `/accessories`, `/decals`, `/figures`: static category landing pages with their own metadata, intro, `CollectionPage`/`ItemList`/`BreadcrumbList` JSON-LD, and product grid. Product breadcrumbs and the footer link here.
+- `/guides` and `/guides/<slug>`: guides from Sanity **Guides** documents (or local `content/articles/*.json` fallback), rendered from Portable Text with `Article`/`BreadcrumbList` JSON-LD.
+- Product pages can show optional **Shopee URL**, **Tokopedia URL**, and **TikTok Shop URL** buttons ("Also on") when set in Studio. The **Share** button uses the Web Share API on supported devices and falls back to copying the link.
+- **Seasonal** toggles in **Site settings → Seasonal** (`snow`, `christmasLogo`) switch the snowfall overlay and Christmas logo on or off without a code change. Defaults live in `content/site.json`.
+- Navigation labels/links live in `content/site.json` `nav` (not in Sanity).
+- Sitemap (`/sitemap.xml`) includes the home page, four category landings, products with images, guides index and guide pages, `/how-to-order`, and `/built`.
+
+## Draft preview (Sanity Presentation)
+
+1. Add `SANITY_API_READ_TOKEN` (Sanity project → API → Tokens, Viewer or read access) to `.env.local` and Vercel production env.
+2. Optional: set `NEXT_PUBLIC_SITE_URL` (used as the Presentation tool preview origin; falls back to `https://snithwork64.vercel.app`).
+3. Open `/studio` → **Presentation** tool. It calls `/api/draft-mode/enable` (implemented with `defineEnableDraftMode` from `next-sanity/draft-mode`) to enable Next Draft Mode, then loads the preview with `perspective: 'drafts'` so unpublished product/site/guide/build edits appear.
+4. While Draft Mode is on, a "Draft preview" banner shows at the top with an **Exit preview** button (server action disables draft mode).
+5. `/api/draft-mode/enable` returns 503 with a short message when `SANITY_API_READ_TOKEN` is missing; published content is unaffected.
+
+## Server-side catalog (large catalogs)
+
+By default the home catalog ships all products to the client and filters/sorts/paginates in the browser (fast for hundreds of products). For very large catalogs set `NEXT_PUBLIC_CATALOG_SERVER_SEARCH=true` in `.env`/Vercel and redeploy:
+
+- The home page pre-renders only the initial page + counters and `ProductGrid` fetches `/api/catalog?<filters>` on query changes (250ms debounce for typing, previous results stay visible with `aria-busy`, View Transitions/stagger still apply).
+- `/api/catalog` reuses `parseCatalogQuery` and `catalogPayload` from `lib/catalog.ts` on the server and responds with `Cache-Control: public, s-maxage=60, stale-while-revalidate=300`.
+- Product detail pages are still statically generated per product.
 
 ## WhatsApp
 

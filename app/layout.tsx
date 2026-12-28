@@ -1,6 +1,8 @@
 import type { CSSProperties } from 'react';
 import type { Metadata, Viewport } from 'next';
 import { Barlow_Condensed, Plus_Jakarta_Sans } from 'next/font/google';
+import { PreviewBanner } from '@/components/PreviewBanner';
+import { Snowfall } from '@/components/Snowfall';
 import { getSiteSettings } from '@/lib/content';
 import { siteBaseUrl } from '@/lib/seo';
 import { themeStyle } from '@/lib/theme';
@@ -91,7 +93,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       style={themeStyle(site.theme) as CSSProperties}
     >
       <body className="bg-carbon font-body text-bone antialiased">
+        {site.seasonal.snow && <Snowfall />}
         {children}
+        <PreviewBanner />
       </body>
     </html>
   );

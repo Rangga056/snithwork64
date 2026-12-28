@@ -4,6 +4,7 @@ import {
   startTransition,
   useEffect,
   useMemo,
+  useRef,
   useState,
   ViewTransition,
   type CSSProperties,
@@ -13,7 +14,9 @@ import {
   CATALOG_SEARCH_MAX_LENGTH,
   CATALOG_SORTS,
   CATALOG_STATUS_FILTERS,
+  DEFAULT_CATALOG_QUERY,
   DEFAULT_CATALOG_SORT,
+  catalogPayload,
   catalogQueryString,
   getCatalogPage,
   getPageItems,
@@ -22,6 +25,7 @@ import {
   normalizeSearchQuery,
   parseCatalogQuery,
   type CatalogCategory,
+  type CatalogPayload,
   type CatalogQuery,
 } from '@/lib/catalog';
 import { CATEGORIES } from '@/lib/categories';
@@ -35,14 +39,9 @@ const FILTERS: { slug: CatalogCategory; label: string }[] = [
   ...CATEGORIES.map((category) => ({ slug: category.slug as CatalogCategory, label: category.label })),
 ];
 
-const DEFAULT_QUERY: CatalogQuery = {
-  category: 'all',
-  status: 'all',
-  q: '',
-  minPrice: null,
-  maxPrice: null,
-  sort: DEFAULT_CATALOG_SORT,
-  page: 1,
+const EMPTY_PAYLOAD: CatalogPayload = {
+  page: { items: [], page: 1, totalPages: 1, totalItems: 0, startIndex: 0, endIndex: 0 },
+  counts: { all: 0, part: 0, accessories: 0, decal: 0, figure: 0 },
 };
 
 const CONTROL_CLASS =
@@ -100,9 +99,21 @@ function LedgerNote({
   );
 }
 
-export function ProductGrid({ products }: { products: Product[] }) {
-  const [query, setQuery] = useState<CatalogQuery>(DEFAULT_QUERY);
+export function ProductGrid({
+  products = [],
+  serverMode = false,
+  initial,
+}: {
+  products?: Product[];
+  serverMode?: boolean;
+  initial?: CatalogPayload;
+}) {
+  const [query, setQuery] = useState<CatalogQuery>(DEFAULT_CATALOG_QUERY);
   const [animateResults, setAnimateResults] = useState(false);
+  const [remote, setRemote] = useState<CatalogPayload | null>(initial ?? null);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const skippedInitialFetch = useRef(false);
 
   useEffect(() => {
     const apply = () => setQuery(withoutPriceRange(parseCatalogQuery(window.location.search)));
@@ -111,19 +122,47 @@ export function ProductGrid({ products }: { products: Product[] }) {
     return () => window.removeEventListener('popstate', apply);
   }, []);
 
-  const counts = useMemo(() => {
-    const result: Record<CatalogCategory, number> = {
-      all: products.length,
-      part: 0,
-      accessories: 0,
-      decal: 0,
-      figure: 0,
-    };
-    for (const product of products) result[product.category] += 1;
-    return result;
-  }, [products]);
+  const querySearch = catalogQueryString(query);
 
-  const page = useMemo(() => getCatalogPage(products, query), [products, query]);
+  useEffect(() => {
+    if (!serverMode) return;
+    if (!skippedInitialFetch.current && querySearch === '' && initial) {
+      skippedInitialFetch.current = true;
+      return;
+    }
+    skippedInitialFetch.current = true;
+    const controller = new AbortController();
+    const delay = query.q.trim() ? 250 : 0;
+    setLoading(true);
+    setLoadError(false);
+    const timer = window.setTimeout(() => {
+      fetch(`/api/catalog${querySearch ? `?${querySearch}` : ''}`, { signal: controller.signal })
+        .then((response) => {
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          return response.json() as Promise<CatalogPayload>;
+        })
+        .then((data) => {
+          setRemote(data);
+          setLoading(false);
+        })
+        .catch((error: unknown) => {
+          if (controller.signal.aborted) return;
+          console.warn('[catalog] request failed', error);
+          setLoadError(true);
+          setLoading(false);
+        });
+    }, delay);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+    // querySearch captures every filter field; query.q drives the typing debounce.
+  }, [serverMode, querySearch, query.q, initial]);
+
+  const clientPayload = useMemo(() => catalogPayload(products, query), [products, query]);
+  const payload = serverMode ? (remote ?? initial ?? EMPTY_PAYLOAD) : clientPayload;
+  const counts = payload.counts;
+  const page = payload.page;
 
   const update = (patch: Partial<CatalogQuery>, scrollToGrid = false, replace = false) => {
     const candidate: CatalogQuery = {
@@ -135,7 +174,7 @@ export function ProductGrid({ products }: { products: Product[] }) {
       sort: patch.sort ?? query.sort,
       page: patch.page ?? 1,
     };
-    const clampedPage = getCatalogPage(products, candidate).page;
+    const clampedPage = serverMode ? candidate.page : getCatalogPage(products, candidate).page;
     const next: CatalogQuery = { ...candidate, page: clampedPage };
 
     // Search typing skips the view transition so the grid does not crossfade per keystroke.
@@ -162,11 +201,11 @@ export function ProductGrid({ products }: { products: Product[] }) {
 
   const resetFilters = () => {
     setAnimateResults(true);
-    startTransition(() => setQuery(DEFAULT_QUERY));
+    startTransition(() => setQuery(DEFAULT_CATALOG_QUERY));
     window.history.pushState(null, '', `${window.location.pathname}#products`);
   };
 
-  if (products.length === 0) {
+  if (!serverMode && products.length === 0) {
     return (
       <LedgerNote
         kicker="Stock note"
@@ -185,7 +224,8 @@ export function ProductGrid({ products }: { products: Product[] }) {
     );
   }
 
-  const allComingSoon = products.every((product) => product.status === 'coming_soon');
+  const allComingSoon =
+    !serverMode && products.length > 0 && products.every((product) => product.status === 'coming_soon');
   const hasActiveFilters =
     query.category !== 'all' ||
     query.status !== 'all' ||
@@ -209,6 +249,7 @@ export function ProductGrid({ products }: { products: Product[] }) {
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <p className="text-xs text-steel sm:text-sm" aria-live="polite">
               {rangeText}
+              {serverMode && loading ? ' · Loading…' : ''}
             </p>
             {hasActiveFilters && (
               <button type="button" onClick={resetFilters} className={BUTTON_CLASS}>
@@ -344,6 +385,16 @@ export function ProductGrid({ products }: { products: Product[] }) {
         </div>
       )}
 
+      {serverMode && loadError && (
+        <p
+          role="alert"
+          className="mt-6 border-y border-white/10 bg-carbon-2 px-4 py-3 text-sm text-steel"
+        >
+          Could not load products. Check your connection and try again.
+        </p>
+      )}
+
+      <div aria-busy={serverMode && loading ? true : undefined}>
       {page.totalItems === 0 ? (
         <ViewTransition key={resultsKey} name="catalog-results" share="auto" enter="auto" default="none">
           <div className="mt-8">
@@ -448,6 +499,7 @@ export function ProductGrid({ products }: { products: Product[] }) {
           )}
         </>
       )}
+      </div>
     </div>
   );
 }

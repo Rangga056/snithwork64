@@ -1,12 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { CheckIcon, LinkIcon } from './icons';
+import { CheckIcon, LinkIcon, ShareIcon } from './icons';
 
-type CopyState = 'idle' | 'copied' | 'error';
+type ShareState = 'idle' | 'copied' | 'error';
 
-export function CopyLinkButton() {
-  const [state, setState] = useState<CopyState>('idle');
+export function ShareButton({ title }: { title: string }) {
+  const [state, setState] = useState<ShareState>('idle');
   const timer = useRef<number | null>(null);
 
   useEffect(
@@ -16,7 +16,7 @@ export function CopyLinkButton() {
     [],
   );
 
-  const flash = (next: CopyState) => {
+  const flash = (next: ShareState) => {
     setState(next);
     if (timer.current) window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setState('idle'), 2000);
@@ -40,8 +40,7 @@ export function CopyLinkButton() {
     return ok;
   };
 
-  const copy = async () => {
-    const url = `${window.location.origin}${window.location.pathname}`;
+  const copyLink = async (url: string) => {
     if (navigator.clipboard?.writeText) {
       try {
         await navigator.clipboard.writeText(url);
@@ -54,11 +53,31 @@ export function CopyLinkButton() {
     flash(legacyCopy(url) ? 'copied' : 'error');
   };
 
-  const label = state === 'copied' ? 'Copied' : state === 'error' ? 'Copy failed' : 'Copy link';
+  const share = async () => {
+    const url = `${window.location.origin}${window.location.pathname}`;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title, url });
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') return;
+        // Share sheet unavailable or blocked: fall back to copying the link.
+      }
+    }
+    await copyLink(url);
+  };
+
+  const label = state === 'copied' ? 'Link copied' : state === 'error' ? 'Copy failed' : 'Share';
 
   return (
-    <button type="button" onClick={copy} className="btn btn-line w-full sm:w-auto">
-      {state === 'copied' ? <CheckIcon width={16} height={16} /> : <LinkIcon width={16} height={16} />}
+    <button type="button" onClick={share} className="btn btn-line w-full sm:w-auto">
+      {state === 'copied' ? (
+        <CheckIcon width={16} height={16} />
+      ) : typeof navigator !== 'undefined' && typeof navigator.share === 'function' ? (
+        <ShareIcon width={16} height={16} />
+      ) : (
+        <LinkIcon width={16} height={16} />
+      )}
       <span aria-live="polite">{label}</span>
     </button>
   );

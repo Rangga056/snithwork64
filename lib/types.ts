@@ -8,6 +8,11 @@ export interface Category {
   slug: CategorySlug;
   label: string;
   plural: string;
+  /** Root path of the category landing page, for example /decals. */
+  path: string;
+  seoTitle: string;
+  description: string;
+  intro: string;
 }
 
 export interface ProductImage {
@@ -43,6 +48,73 @@ export interface Product {
   seoTitle?: string | null;
   seoDescription?: string | null;
   keywords?: string[];
+  /** Optional marketplace listing URLs edited in Sanity Studio. */
+  shopeeUrl?: string | null;
+  tokopediaUrl?: string | null;
+  tiktokShopUrl?: string | null;
+}
+
+export interface SeasonalSettings {
+  snow: boolean;
+  christmasLogo: boolean;
+}
+
+export interface HelpStep {
+  title: string;
+  body: string;
+}
+
+export interface PaymentMethod {
+  label: string;
+  note: string;
+}
+
+export interface HelpFaq {
+  question: string;
+  answer: string;
+}
+
+export interface HelpContent {
+  intro: string;
+  steps: HelpStep[];
+  paymentMethods: PaymentMethod[];
+  shippingNote: string;
+  faq: HelpFaq[];
+}
+
+export interface PortableTextBlock {
+  _type: string;
+  _key?: string;
+  style?: string;
+  listItem?: string;
+  level?: number;
+  children?: { _type?: string; text?: string; marks?: string[] }[];
+  markDefs?: { _key: string; _type: string; href?: string }[];
+  [key: string]: unknown;
+}
+
+export interface Guide {
+  slug: string;
+  title: string;
+  excerpt: string;
+  cover?: ProductImage;
+  category?: CategorySlug;
+  publishedAt: string;
+  updatedAt?: string | null;
+  body: PortableTextBlock[];
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  keywords?: string[];
+}
+
+export interface Build {
+  id?: string;
+  title: string;
+  builderName: string;
+  instagramUrl?: string | null;
+  caption: string;
+  images: ProductImage[];
+  publishedAt: string;
 }
 
 export interface HeroSlide {
@@ -97,6 +169,8 @@ export interface SiteSettings {
   theme: ThemePalette;
   copy: SiteCopy;
   seo: SiteSeo;
+  seasonal: SeasonalSettings;
+  help: HelpContent;
   currency: {
     base: 'IDR';
     secondary: 'USD' | null;

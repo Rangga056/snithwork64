@@ -1,0 +1,104 @@
+{
+  "slug": "1-64-vs-1-24-scale",
+  "title": "1:64 vs 1:24 Scale: What the Ratio Means for Parts and Decals",
+  "excerpt": "Scale ratios decide whether a wheel, figure, or decal looks right on a model. Here is how 1:64 and 1:24 compare and what to check before buying.",
+  "category": "part",
+  "publishedAt": "2026-12-15T09:00:00.000Z",
+  "body": [
+    {
+      "_type": "block",
+      "_key": "b1",
+      "style": "normal",
+      "children": [
+        { "_type": "span", "_key": "b1s", "text": "A scale ratio compares the model to the real vehicle. At 1:64, one real unit becomes 64 times smaller on the model; at 1:24 it is only 24 times smaller. The gap is large: a 1:24 model is roughly 2.7 times longer than a 1:64 model of the same car.", "marks": [] }
+      ],
+      "markDefs": []
+    },
+    {
+      "_type": "block",
+      "_key": "b2",
+      "style": "h2",
+      "children": [
+        { "_type": "span", "_key": "b2s", "text": "What this means in practice", "marks": [] }
+      ],
+      "markDefs": []
+    },
+    {
+      "_type": "block",
+      "_key": "b3",
+      "style": "normal",
+      "listItem": "bullet",
+      "level": 1,
+      "children": [
+        { "_type": "span", "_key": "b3s", "text": "1:64 parts are very small. Wheels, mirrors, and bumpers need fine detail, and a tiny drop of glue is already a lot. Decals must be printed at high resolution to keep thin lines crisp.", "marks": [] }
+      ],
+      "markDefs": []
+    },
+    {
+      "_type": "block",
+      "_key": "b4",
+      "style": "normal",
+      "listItem": "bullet",
+      "level": 1,
+      "children": [
+        { "_type": "span", "_key": "b4s", "text": "1:24 parts are easier to handle and paint. A wheel swap or detail part covers more area, so small mistakes are less visible, while the model also takes up more display space.", "marks": [] }
+      ],
+      "markDefs": []
+    },
+    {
+      "_type": "block",
+      "_key": "b5",
+      "style": "h2",
+      "children": [
+        { "_type": "span", "_key": "b5s", "text": "Before you buy a part or decal", "marks": [] }
+      ],
+      "markDefs": []
+    },
+    {
+      "_type": "block",
+      "_key": "b6",
+      "style": "normal",
+      "listItem": "number",
+      "level": 1,
+      "children": [
+        { "_type": "span", "_key": "b6s", "text": "Check the scale field on the product page. If it is empty, do not assume one size fits all.", "marks": [] }
+      ],
+      "markDefs": []
+    },
+    {
+      "_type": "block",
+      "_key": "b7",
+      "style": "normal",
+      "listItem": "number",
+      "level": 1,
+      "children": [
+        { "_type": "span", "_key": "b7s", "text": "Measure the model, not the box. Brand-to-brand differences mean a 1:64 casting from one maker can sit slightly larger or smaller than another.", "marks": [] }
+      ],
+      "markDefs": []
+    },
+    {
+      "_type": "block",
+      "_key": "b8",
+      "style": "normal",
+      "listItem": "number",
+      "level": 1,
+      "children": [
+        { "_type": "span", "_key": "b8s", "text": "Ask when unsure. Send us the model name and a photo on WhatsApp and we will tell you whether a part or decal sheet is the right match.", "marks": [] }
+      ],
+      "markDefs": []
+    },
+    {
+      "_type": "block",
+      "_key": "b9",
+      "style": "normal",
+      "children": [
+        { "_type": "span", "_key": "b9s", "text": "Browse ", "marks": [] },
+        { "_type": "span", "_key": "b9b", "text": "diecast parts", "marks": ["strong"] },
+        { "_type": "span", "_key": "b9c", "text": " and ", "marks": [] },
+        { "_type": "span", "_key": "b9d", "text": "waterslide decals", "marks": ["strong"] },
+        { "_type": "span", "_key": "b9e", "text": " in the catalog to see what is available for each scale.", "marks": [] }
+      ],
+      "markDefs": []
+    }
+  ]
+}

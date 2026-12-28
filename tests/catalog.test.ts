@@ -4,6 +4,8 @@ import type { Product } from '../lib/types.ts';
 import {
   CATALOG_SORTS,
   CATALOG_STATUS_FILTERS,
+  DEFAULT_CATALOG_QUERY,
+  catalogPayload,
   catalogQueryString,
   filterProducts,
   getCatalogPage,
@@ -469,4 +471,26 @@ test('getPageItems: all pages when few, ellipsis gaps when many', () => {
   assert.deepEqual(getPageItems(5, 12), [1, 'ellipsis', 4, 5, 6, 'ellipsis', 12]);
   assert.deepEqual(getPageItems(1, 8), [1, 2, 'ellipsis', 8]);
   assert.deepEqual(getPageItems(12, 12), [1, 'ellipsis', 11, 12]);
+});
+
+test('catalogPayload: returns page plus counts for every category', () => {
+  const items = [
+    product({ slug: 'p1', name: 'Part 01', category: 'part' }),
+    product({ slug: 'p2', name: 'Part 02', category: 'part' }),
+    product({ slug: 'd1', name: 'Decal 01', category: 'decal' }),
+    product({ slug: 'f1', name: 'Figure 01', category: 'figure' }),
+  ];
+  const all = catalogPayload(items, DEFAULT_CATALOG_QUERY);
+  assert.deepEqual(all.counts, { all: 4, part: 2, accessories: 0, decal: 1, figure: 1 });
+  assert.equal(all.page.totalItems, 4);
+  assert.equal(all.page.items.length, 4);
+
+  const decals = catalogPayload(items, { ...DEFAULT_CATALOG_QUERY, category: 'decal', q: 'decal' });
+  assert.equal(decals.page.totalItems, 1);
+  assert.equal(decals.page.items[0].slug, 'd1');
+  assert.deepEqual(decals.counts, { all: 4, part: 2, accessories: 0, decal: 1, figure: 1 });
+
+  const none = catalogPayload(items, { ...DEFAULT_CATALOG_QUERY, status: 'sold' });
+  assert.equal(none.page.totalItems, 0);
+  assert.equal(none.page.page, 1);
 });

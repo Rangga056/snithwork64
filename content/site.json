@@ -2,10 +2,35 @@
   "brandName": "snithwork64",
   "tagline": "Small Details Matter",
   "nav": [
-    { "label": "Products", "href": "/#products" },
-    { "label": "Contact", "href": "/#contact" }
+    {
+      "label": "Products",
+      "href": "/#products"
+    },
+    {
+      "label": "Guides",
+      "href": "/guides"
+    },
+    {
+      "label": "How to order",
+      "href": "/how-to-order"
+    },
+    {
+      "label": "Built",
+      "href": "/built"
+    },
+    {
+      "label": "Contact",
+      "href": "/#contact"
+    }
   ],
-  "marqueeTexts": ["Small Details Matter", "Parts", "Accessories", "Decals", "Figures", "Snithwork64"],
+  "marqueeTexts": [
+    "Small Details Matter",
+    "Parts",
+    "Accessories",
+    "Decals",
+    "Figures",
+    "Snithwork64"
+  ],
   "heroHeadline": "Small Details Matter.",
   "heroSubheadline": "Parts, accessories, decals, and figures. Message us on WhatsApp for availability, pricing, and orders.",
   "copy": {
@@ -22,9 +47,27 @@
     "contactCta": "Chat on WhatsApp"
   },
   "heroSlides": [
-    { "src": "/hero/slide-1.svg", "alt": "Hero image 1 placeholder", "caption": "Parts", "width": 1600, "height": 1000 },
-    { "src": "/hero/slide-2.svg", "alt": "Hero image 2 placeholder", "caption": "Figures", "width": 1600, "height": 1000 },
-    { "src": "/hero/slide-3.svg", "alt": "Hero image 3 placeholder", "caption": "Decals", "width": 1600, "height": 1000 }
+    {
+      "src": "/hero/slide-1.svg",
+      "alt": "Hero image 1 placeholder",
+      "caption": "Parts",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "src": "/hero/slide-2.svg",
+      "alt": "Hero image 2 placeholder",
+      "caption": "Figures",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "src": "/hero/slide-3.svg",
+      "alt": "Hero image 3 placeholder",
+      "caption": "Decals",
+      "width": 1600,
+      "height": 1000
+    }
   ],
   "seo": {
     "title": "Snithwork64 | Diecast Parts, Accessories, Decals & Figures",
@@ -41,12 +84,81 @@
       "1:64 decals"
     ]
   },
+  "seasonal": {
+    "snow": true,
+    "christmasLogo": true
+  },
+  "help": {
+    "intro": "Orders are handled directly on WhatsApp so we can confirm stock, pricing, and shipping before anything is paid. Message us with the product name or send a link to the product page.",
+    "steps": [
+      {
+        "title": "Pick a product",
+        "body": "Open the catalog and choose the part, accessory, decal, or figure you want. Each product page lists photos, status, price in IDR, and specifications."
+      },
+      {
+        "title": "Message us on WhatsApp",
+        "body": "Press the WhatsApp button on the product page. The message is pre-filled with the product name, price, and link so we know exactly what you are asking about."
+      },
+      {
+        "title": "Confirm availability and total",
+        "body": "We reply with stock status, shipping cost to your address, and the final total. Custom or pre-order items get an estimated ready date."
+      },
+      {
+        "title": "Pay and receive",
+        "body": "After you confirm, we send payment details. Orders ship once payment is received, with a tracking number shared on WhatsApp."
+      }
+    ],
+    "paymentMethods": [
+      {
+        "label": "Bank transfer",
+        "note": "Indonesian bank transfer; account details are shared when the order is confirmed."
+      },
+      {
+        "label": "E-wallet",
+        "note": "Popular e-wallets accepted on request."
+      },
+      {
+        "label": "Marketplace checkout",
+        "note": "Some products are also listed on Shopee, Tokopedia, or TikTok Shop when linked on the product page."
+      }
+    ],
+    "shippingNote": "Shipping is arranged after the order is confirmed. Cost and estimated delivery time depend on the courier and destination and are shared on WhatsApp before payment.",
+    "faq": [
+      {
+        "question": "How do I place an order?",
+        "answer": "Open the product page, press the WhatsApp button, and send the pre-filled message. We confirm stock, shipping cost, and payment details in the chat."
+      },
+      {
+        "question": "Do I need an account to buy?",
+        "answer": "No. There is no checkout or account on this site. Every order is confirmed personally on WhatsApp."
+      },
+      {
+        "question": "What do coming soon and pre-order mean?",
+        "answer": "Coming soon means the item is not available yet; use the Notify me button and we will message you when it is ready. Pre-order means we can reserve one for you before stock arrives, with the ready date confirmed on WhatsApp."
+      },
+      {
+        "question": "Are prices in IDR or USD?",
+        "answer": "All prices are set in IDR. The approximate USD figure is only a reference converted from the current rate and multiplied by 2; payment is always calculated in IDR."
+      },
+      {
+        "question": "How long does shipping take?",
+        "answer": "Delivery time depends on the courier and destination. We share the estimate and tracking number on WhatsApp once the parcel is handed to the courier."
+      },
+      {
+        "question": "Can I combine several products in one order?",
+        "answer": "Yes. Send us the links or names of all the items in one WhatsApp message and we will confirm everything together."
+      }
+    ]
+  },
   "theme": {
     "primary": "#0B0C0E",
     "secondary": "#121417",
     "accent": "#FFB000"
   },
-  "currency": { "base": "IDR", "secondary": "USD" },
+  "currency": {
+    "base": "IDR",
+    "secondary": "USD"
+  },
   "contact": {
     "whatsappNumber": "6285878698151",
     "facebook": "https://www.facebook.com/share/1FERfSNG6b/?mibextid=wwXIfr",

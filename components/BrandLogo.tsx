@@ -1,27 +1,31 @@
 import Image from 'next/image';
 
 /**
- * Seasonal Christmas logo (calligraphy mark with Santa hat), cropped to the
- * artwork bounds from the supplied 928x1112 asset. Original logo.webp is kept
- * in public/brand; swap the src below to revert after the holidays.
+ * Brand mark. The seasonal toggle in Sanity switches between the standard
+ * logo and the Christmas artwork (calligraphy mark with Santa hat).
  */
 export function BrandLogo({
   className = '',
   priority = false,
+  seasonal = true,
 }: {
   className?: string;
   priority?: boolean;
+  seasonal?: boolean;
 }) {
+  const width = seasonal ? 623 : 1719;
+  const height = seasonal ? 245 : 726;
+
   return (
     <span
       className={`relative block overflow-hidden ${className}`}
-      style={{ aspectRatio: '623 / 245' }}
+      style={{ aspectRatio: `${width} / ${height}` }}
     >
       <Image
-        src="/brand/logo-christmas.webp"
+        src={seasonal ? '/brand/logo-christmas.webp' : '/brand/logo-cropped.webp'}
         alt=""
-        width={623}
-        height={245}
+        width={width}
+        height={height}
         priority={priority}
         sizes="(min-width: 640px) 136px, 112px"
         className="h-full w-full object-contain"

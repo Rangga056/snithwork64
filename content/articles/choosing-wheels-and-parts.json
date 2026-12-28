@@ -1,0 +1,113 @@
+{
+  "slug": "choosing-wheels-and-parts",
+  "title": "Choosing Wheels and Detail Parts for a Diecast Build",
+  "excerpt": "How to pick wheel sets and detail parts that fit the stance, style, and scale of your diecast project without buying twice.",
+  "category": "accessories",
+  "publishedAt": "2026-12-20T09:00:00.000Z",
+  "body": [
+    {
+      "_type": "block",
+      "_key": "c1",
+      "style": "normal",
+      "children": [
+        { "_type": "span", "_key": "c1s", "text": "Wheels change the character of a diecast model more than almost any other part. Before choosing a set, decide what look you want: factory stock, tuner, race, or off-road. That decision narrows the style of rim and tire sidewall quickly.", "marks": [] }
+      ],
+      "markDefs": []
+    },
+    {
+      "_type": "block",
+      "_key": "c2",
+      "style": "h2",
+      "children": [
+        { "_type": "span", "_key": "c2s", "text": "Fit comes before looks", "marks": [] }
+      ],
+      "markDefs": []
+    },
+    {
+      "_type": "block",
+      "_key": "c3",
+      "style": "normal",
+      "listItem": "bullet",
+      "level": 1,
+      "children": [
+        { "_type": "span", "_key": "c3s", "text": "Axle width and wheel diameter decide whether the wheels sit inside the arches or poke out. Measure the old wheels before ordering.", "marks": [] }
+      ],
+      "markDefs": []
+    },
+    {
+      "_type": "block",
+      "_key": "c4",
+      "style": "normal",
+      "listItem": "bullet",
+      "level": 1,
+      "children": [
+        { "_type": "span", "_key": "c4s", "text": "Stance is set by tire height and offset. Smaller sidewalls give a modern look; thicker tires fill classic arches better.", "marks": [] }
+      ],
+      "markDefs": []
+    },
+    {
+      "_type": "block",
+      "_key": "c5",
+      "style": "normal",
+      "listItem": "bullet",
+      "level": 1,
+      "children": [
+        { "_type": "span", "_key": "c5s", "text": "Detail parts should support the theme: a race build suits tow hooks and a rear wing, while a clean street build needs only subtle trim.", "marks": [] }
+      ],
+      "markDefs": []
+    },
+    {
+      "_type": "block",
+      "_key": "c6",
+      "style": "h2",
+      "children": [
+        { "_type": "span", "_key": "c6s", "text": "A simple order of work", "marks": [] }
+      ],
+      "markDefs": []
+    },
+    {
+      "_type": "block",
+      "_key": "c7",
+      "style": "normal",
+      "listItem": "number",
+      "level": 1,
+      "children": [
+        { "_type": "span", "_key": "c7s", "text": "Test-fit the wheels and body parts before painting or gluing anything.", "marks": [] }
+      ],
+      "markDefs": []
+    },
+    {
+      "_type": "block",
+      "_key": "c8",
+      "style": "normal",
+      "listItem": "number",
+      "level": 1,
+      "children": [
+        { "_type": "span", "_key": "c8s", "text": "Finish paint and decals first, then add wheels and fragile details last so they are not damaged while handling.", "marks": [] }
+      ],
+      "markDefs": []
+    },
+    {
+      "_type": "block",
+      "_key": "c9",
+      "style": "blockquote",
+      "children": [
+        { "_type": "span", "_key": "c9s", "text": "Not sure a part fits? Send a photo of the model and the part you are considering on WhatsApp before buying.", "marks": [] }
+      ],
+      "markDefs": []
+    },
+    {
+      "_type": "block",
+      "_key": "c10",
+      "style": "normal",
+      "children": [
+        { "_type": "span", "_key": "c10s", "text": "See the latest ", "marks": [] },
+        { "_type": "span", "_key": "c10b", "text": "accessories", "marks": ["strong"] },
+        { "_type": "span", "_key": "c10c", "text": " and ", "marks": [] },
+        { "_type": "span", "_key": "c10d", "text": "parts", "marks": ["strong"] },
+        { "_type": "span", "_key": "c10e", "text": " in the catalog, or read our guide on applying waterslide decals next.", "marks": [] }
+      ],
+      "markDefs": []
+    }
+  ]
+}

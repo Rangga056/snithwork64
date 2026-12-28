@@ -1,4 +1,5 @@
-import { getProducts } from '@/lib/content';
+import { CATEGORIES } from '@/lib/categories';
+import { getArticles, getBuilds, getProducts } from '@/lib/content';
 import { siteBaseUrl } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
@@ -24,55 +25,127 @@ function absoluteUrl(src: string): string {
   return src.startsWith('http') ? src : `${baseUrl}${src.startsWith('/') ? '' : '/'}${src}`;
 }
 
+interface SitemapImage {
+  loc: string;
+  title?: string;
+  caption?: string;
+}
+
+function urlEntry(options: {
+  loc: string;
+  lastmod: string;
+  changefreq: string;
+  priority: string;
+  images?: SitemapImage[];
+}): string {
+  const lines = [
+    '  <url>',
+    `    <loc>${escapeXml(options.loc)}</loc>`,
+    `    <lastmod>${options.lastmod}</lastmod>`,
+    `    <changefreq>${options.changefreq}</changefreq>`,
+    `    <priority>${options.priority}</priority>`,
+  ];
+  for (const image of options.images ?? []) {
+    lines.push('    <image:image>');
+    lines.push(`      <image:loc>${escapeXml(image.loc)}</image:loc>`);
+    if (image.title) lines.push(`      <image:title>${escapeXml(image.title)}</image:title>`);
+    if (image.caption) lines.push(`      <image:caption>${escapeXml(image.caption)}</image:caption>`);
+    lines.push('    </image:image>');
+  }
+  lines.push('  </url>');
+  return lines.join('\n');
+}
+
 export async function GET() {
-  const products = await getProducts();
+  const [products, articles, builds] = await Promise.all([
+    getProducts(),
+    getArticles(),
+    getBuilds(),
+  ]);
   const now = new Date();
+  const nowIso = now.toISOString();
   const entries: string[] = [];
 
   entries.push(
-    [
-      '  <url>',
-      `    <loc>${escapeXml(`${baseUrl}/`)}</loc>`,
-      `    <lastmod>${now.toISOString()}</lastmod>`,
-      '    <changefreq>daily</changefreq>',
-      '    <priority>1.0</priority>',
-      '    <image:image>',
-      `      <image:loc>${escapeXml(`${baseUrl}/brand/og-card.png`)}</image:loc>`,
-      '      <image:title>Snithwork64 catalog</image:title>',
-      '    </image:image>',
-      '  </url>',
-    ].join('\n'),
+    urlEntry({
+      loc: `${baseUrl}/`,
+      lastmod: nowIso,
+      changefreq: 'daily',
+      priority: '1.0',
+      images: [{ loc: `${baseUrl}/brand/og-card.png`, title: 'Snithwork64 catalog' }],
+    }),
   );
 
-  for (const product of products) {
-    const loc = `${baseUrl}/products/${product.slug}`;
-    const images = product.images
-      .slice(0, 5)
-      .map((image) =>
-        [
-          '    <image:image>',
-          `      <image:loc>${escapeXml(absoluteUrl(image.src))}</image:loc>`,
-          `      <image:title>${escapeXml(product.name)}</image:title>`,
-          `      <image:caption>${escapeXml(image.alt)}</image:caption>`,
-          '    </image:image>',
-        ].join('\n'),
-      )
-      .join('\n');
-
+  for (const category of CATEGORIES) {
     entries.push(
-      [
-        '  <url>',
-        `    <loc>${escapeXml(loc)}</loc>`,
-        `    <lastmod>${toIso(product.updatedAt ?? product.createdAt, now)}</lastmod>`,
-        '    <changefreq>weekly</changefreq>',
-        '    <priority>0.8</priority>',
-        images,
-        '  </url>',
-      ]
-        .filter(Boolean)
-        .join('\n'),
+      urlEntry({
+        loc: `${baseUrl}${category.path}`,
+        lastmod: nowIso,
+        changefreq: 'weekly',
+        priority: '0.7',
+      }),
     );
   }
+
+  for (const product of products) {
+    entries.push(
+      urlEntry({
+        loc: `${baseUrl}/products/${product.slug}`,
+        lastmod: toIso(product.updatedAt ?? product.createdAt, now),
+        changefreq: 'weekly',
+        priority: '0.8',
+        images: product.images.slice(0, 5).map((image) => ({
+          loc: absoluteUrl(image.src),
+          title: product.name,
+          caption: image.alt,
+        })),
+      }),
+    );
+  }
+
+  entries.push(
+    urlEntry({
+      loc: `${baseUrl}/guides`,
+      lastmod: nowIso,
+      changefreq: 'weekly',
+      priority: '0.7',
+    }),
+  );
+
+  for (const article of articles) {
+    entries.push(
+      urlEntry({
+        loc: `${baseUrl}/guides/${article.slug}`,
+        lastmod: toIso(article.updatedAt ?? article.publishedAt, now),
+        changefreq: 'monthly',
+        priority: '0.6',
+        images: article.cover
+          ? [{ loc: absoluteUrl(article.cover.src), title: article.title, caption: article.cover.alt }]
+          : undefined,
+      }),
+    );
+  }
+
+  entries.push(
+    urlEntry({
+      loc: `${baseUrl}/how-to-order`,
+      lastmod: nowIso,
+      changefreq: 'monthly',
+      priority: '0.6',
+    }),
+  );
+
+  entries.push(
+    urlEntry({
+      loc: `${baseUrl}/built`,
+      lastmod: toIso(builds[0]?.publishedAt, now),
+      changefreq: 'weekly',
+      priority: '0.6',
+      images: builds[0]?.images[0]
+        ? [{ loc: absoluteUrl(builds[0].images[0].src), title: builds[0].title }]
+        : undefined,
+    }),
+  );
 
   const xml = [
     '<?xml version="1.0" encoding="UTF-8"?>',

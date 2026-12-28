@@ -207,6 +207,30 @@ export const product = defineType({
       description:
         'Optional search terms for this product, for example product name, category, diecast decal, 1:64 decal. Leave empty for automatic keywords.',
     }),
+    defineField({
+      name: 'shopeeUrl',
+      title: 'Shopee URL (optional)',
+      type: 'url',
+      components: { input: ValueInput },
+      description: 'Link to this product on Shopee. Leave empty to hide the Shopee button.',
+      validation: (Rule) => Rule.uri({ scheme: ['http', 'https'] }),
+    }),
+    defineField({
+      name: 'tokopediaUrl',
+      title: 'Tokopedia URL (optional)',
+      type: 'url',
+      components: { input: ValueInput },
+      description: 'Link to this product on Tokopedia. Leave empty to hide the Tokopedia button.',
+      validation: (Rule) => Rule.uri({ scheme: ['http', 'https'] }),
+    }),
+    defineField({
+      name: 'tiktokShopUrl',
+      title: 'TikTok Shop URL (optional)',
+      type: 'url',
+      components: { input: ValueInput },
+      description: 'Link to this product on TikTok Shop. Leave empty to hide the TikTok Shop button.',
+      validation: (Rule) => Rule.uri({ scheme: ['http', 'https'] }),
+    }),
   ],
   preview: {
     select: { title: 'name', subtitle: 'status' },

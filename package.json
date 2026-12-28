@@ -12,6 +12,7 @@
     "seed:sanity": "node scripts/seed-sanity.mjs"
   },
   "dependencies": {
+    "@portabletext/react": "^8.0.3",
     "@sanity/client": "^8.18.0",
     "@sanity/vision": "^7.1.0",
     "animejs": "^5.1.0",

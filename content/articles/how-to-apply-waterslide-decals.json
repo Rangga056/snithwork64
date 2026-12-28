@@ -1,0 +1,149 @@
+{
+  "slug": "how-to-apply-waterslide-decals",
+  "title": "How to Apply Waterslide Decals on a Scale Model",
+  "excerpt": "A simple step-by-step process for waterslide decals: clean surface, soak, position, blot, and seal so the artwork stays on a diecast build.",
+  "category": "decal",
+  "publishedAt": "2026-12-10T09:00:00.000Z",
+  "body": [
+    {
+      "_type": "block",
+      "_key": "a1",
+      "style": "normal",
+      "children": [
+        {
+          "_type": "span",
+          "_key": "a1s",
+          "text": "Waterslide decals are thin, flexible markings that slide off a paper backing onto a painted surface. Done carefully, they sit flat enough to disappear under clear coat. Rushing the placement is the most common way to tear or stretch a decal.",
+          "marks": []
+        }
+      ],
+      "markDefs": []
+    },
+    {
+      "_type": "block",
+      "_key": "a2",
+      "style": "h2",
+      "children": [
+        { "_type": "span", "_key": "a2s", "text": "What you need", "marks": [] }
+      ],
+      "markDefs": []
+    },
+    {
+      "_type": "block",
+      "_key": "a3",
+      "style": "normal",
+      "listItem": "bullet",
+      "level": 1,
+      "children": [
+        { "_type": "span", "_key": "a3s", "text": "The decal sheet, a shallow dish of lukewarm water, tweezers, cotton swabs, and a clean soft cloth.", "marks": [] }
+      ],
+      "markDefs": []
+    },
+    {
+      "_type": "block",
+      "_key": "a4",
+      "style": "normal",
+      "listItem": "bullet",
+      "level": 1,
+      "children": [
+        { "_type": "span", "_key": "a4s", "text": "Optional: setting solution and a gloss clear coat to seal the work.", "marks": [] }
+      ],
+      "markDefs": []
+    },
+    {
+      "_type": "block",
+      "_key": "a5",
+      "style": "h2",
+      "children": [
+        { "_type": "span", "_key": "a5s", "text": "Step by step", "marks": [] }
+      ],
+      "markDefs": []
+    },
+    {
+      "_type": "block",
+      "_key": "a6",
+      "style": "normal",
+      "listItem": "number",
+      "level": 1,
+      "children": [
+        { "_type": "span", "_key": "a6s", "text": "Clean the surface. Wipe the body panel with water or a mild soap solution and let it dry completely. Fingerprints and polishing residue stop the decal from sticking.", "marks": [] }
+      ],
+      "markDefs": []
+    },
+    {
+      "_type": "block",
+      "_key": "a7",
+      "style": "normal",
+      "listItem": "number",
+      "level": 1,
+      "children": [
+        { "_type": "span", "_key": "a7s", "text": "Cut around the artwork. Trim close to the printed shape but leave a thin border so the film does not curl while soaking.", "marks": [] }
+      ],
+      "markDefs": []
+    },
+    {
+      "_type": "block",
+      "_key": "a8",
+      "style": "normal",
+      "listItem": "number",
+      "level": 1,
+      "children": [
+        { "_type": "span", "_key": "a8s", "text": "Soak for 20 to 30 seconds. Place the piece print side up in lukewarm water. When the decal starts to slide freely on its backing, it is ready; do not leave it in the water longer than needed.", "marks": [] }
+      ],
+      "markDefs": []
+    },
+    {
+      "_type": "block",
+      "_key": "a9",
+      "style": "normal",
+      "listItem": "number",
+      "level": 1,
+      "children": [
+        { "_type": "span", "_key": "a9s", "text": "Slide it into place. Wet the model surface, then slide the decal off the paper with a damp cotton swab or tweezers. A drop of water on the surface lets you nudge it without tearing.", "marks": [] }
+      ],
+      "markDefs": []
+    },
+    {
+      "_type": "block",
+      "_key": "a10",
+      "style": "normal",
+      "listItem": "number",
+      "level": 1,
+      "children": [
+        { "_type": "span", "_key": "a10s", "text": "Blot and dry. Roll a dry cotton swab from the center outward to push trapped water and air out. Leave it untouched for at least an hour before sealing.", "marks": [] }
+      ],
+      "markDefs": []
+    },
+    {
+      "_type": "block",
+      "_key": "a11",
+      "style": "normal",
+      "listItem": "number",
+      "level": 1,
+      "children": [
+        { "_type": "span", "_key": "a11s", "text": "Seal with clear coat. A light gloss coat protects the artwork from handling and makes the film edge less visible.", "marks": [] }
+      ],
+      "markDefs": []
+    },
+    {
+      "_type": "block",
+      "_key": "a12",
+      "style": "blockquote",
+      "children": [
+        { "_type": "span", "_key": "a12s", "text": "Tip: practice on a spare body or a decal you do not plan to use. Placement gets much easier after the first piece.", "marks": [] }
+      ],
+      "markDefs": []
+    },
+    {
+      "_type": "block",
+      "_key": "a13",
+      "style": "normal",
+      "children": [
+        { "_type": "span", "_key": "a13s", "text": "Looking for sheets to practice with? ", "marks": [] },
+        { "_type": "span", "_key": "a13b", "text": "Browse the decal catalog", "marks": ["strong"] },
+        { "_type": "span", "_key": "a13c", "text": " or message us on WhatsApp if you are unsure which sheet fits your build.", "marks": [] }
+      ],
+      "markDefs": []
+    }
+  ]
+}

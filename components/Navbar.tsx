@@ -78,7 +78,11 @@ export function Navbar({ site }: { site: SiteSettings }) {
           aria-label="snithwork64 home"
           className="inline-flex min-h-11 shrink-0 items-center"
         >
-          <BrandLogo priority className="w-[112px] sm:w-[136px]" />
+          <BrandLogo
+            priority
+            seasonal={site.seasonal.christmasLogo}
+            className="w-[112px] sm:w-[136px]"
+          />
         </a>
 
         <nav aria-label="Primary" className="hidden items-center gap-9 md:flex">

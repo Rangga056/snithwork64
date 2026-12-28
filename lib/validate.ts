@@ -1,6 +1,7 @@
-import type { HeroSlide, NavItem, Product, ProductImage, ProductSpec, ProductStatus, SiteCopy, SiteSeo, SiteSettings, ThemePalette } from './types.ts';
+import type { Build, Guide, HeroSlide, HelpContent, NavItem, PortableTextBlock, Product, ProductImage, ProductSpec, ProductStatus, SeasonalSettings, SiteCopy, SiteSeo, SiteSettings, ThemePalette } from './types.ts';
 import { PRODUCT_STATUSES } from './types.ts';
 import { isCategorySlug } from './categories.ts';
+import { DEFAULT_HELP, DEFAULT_SEASONAL } from './help.ts';
 import { DEFAULT_THEME, THEME_KEYS, isHexColor } from './theme.ts';
 import { DEFAULT_COPY, COPY_KEYS } from './copy.ts';
 import { DEFAULT_SEO } from './seo.ts';
@@ -46,6 +47,49 @@ function validateImages(raw: unknown, source: string): ProductImage[] {
     if (height !== undefined) image.height = height;
     return image;
   });
+}
+
+function optionalHttpUrl(value: unknown, kind: string, source: string, field: string): string | null {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== 'string') fail(kind, source, `${field} must be a string or null`);
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (!/^https?:\/\/\S+$/i.test(trimmed)) fail(kind, source, `${field} must be an http(s) URL`);
+  return trimmed;
+}
+
+function validateImageArray(
+  raw: unknown,
+  kind: string,
+  source: string,
+  field: string,
+  min = 1,
+): ProductImage[] {
+  if (!Array.isArray(raw) || raw.length < min) {
+    fail(kind, source, `${field} must be an array with at least ${min} entry`);
+  }
+  return raw.map((entry, i) => {
+    if (!isObject(entry)) fail(kind, source, `${field}[${i}] must be an object`);
+    const src = nonEmptyString(entry.src, kind, source, `${field}[${i}].src`);
+    const alt = nonEmptyString(entry.alt, kind, source, `${field}[${i}].alt`);
+    const image: ProductImage = { src, alt };
+    const width = optionalDim(entry.width, kind, source, `${field}[${i}].width`);
+    const height = optionalDim(entry.height, kind, source, `${field}[${i}].height`);
+    if (width !== undefined) image.width = width;
+    if (height !== undefined) image.height = height;
+    return image;
+  });
+}
+
+function isoDate(value: unknown, kind: string, source: string, field: string, required: boolean): string | null {
+  if (value === undefined || value === null) {
+    if (required) fail(kind, source, `${field} is required`);
+    return null;
+  }
+  if (typeof value !== 'string' || Number.isNaN(Date.parse(value))) {
+    fail(kind, source, `${field} must be an ISO date string`);
+  }
+  return value;
 }
 
 export function validateProduct(raw: unknown, source: string): Product {
@@ -162,6 +206,10 @@ export function validateProduct(raw: unknown, source: string): Product {
     keywords = cleaned;
   }
 
+  const shopeeUrl = optionalHttpUrl(raw.shopeeUrl, 'product', source, 'shopeeUrl');
+  const tokopediaUrl = optionalHttpUrl(raw.tokopediaUrl, 'product', source, 'tokopediaUrl');
+  const tiktokShopUrl = optionalHttpUrl(raw.tiktokShopUrl, 'product', source, 'tiktokShopUrl');
+
   return {
     slug,
     name,
@@ -179,6 +227,9 @@ export function validateProduct(raw: unknown, source: string): Product {
     ...(seoDescription ? { seoDescription } : {}),
     ...(keywords && keywords.length > 0 ? { keywords } : {}),
     ...(specs ? { specs } : {}),
+    ...(shopeeUrl ? { shopeeUrl } : {}),
+    ...(tokopediaUrl ? { tokopediaUrl } : {}),
+    ...(tiktokShopUrl ? { tiktokShopUrl } : {}),
   };
 }
 
@@ -313,6 +364,19 @@ export function validateSite(raw: unknown, source: string): SiteSettings {
     }
   }
 
+  const seasonal: SeasonalSettings = { ...DEFAULT_SEASONAL };
+  if (raw.seasonal !== undefined && raw.seasonal !== null) {
+    if (!isObject(raw.seasonal)) fail('site', source, 'seasonal must be an object');
+    for (const key of ['snow', 'christmasLogo'] as const) {
+      const value = raw.seasonal[key];
+      if (value === undefined || value === null) continue;
+      if (typeof value !== 'boolean') fail('site', source, `seasonal.${key} must be a boolean`);
+      seasonal[key] = value;
+    }
+  }
+
+  const help = validateHelp(raw.help, source);
+
   return {
     brandName,
     tagline: raw.tagline,
@@ -324,8 +388,164 @@ export function validateSite(raw: unknown, source: string): SiteSettings {
     theme,
     copy,
     seo,
+    seasonal,
+    help,
     currency: { base: 'IDR', secondary: secondary === 'USD' ? 'USD' : null },
     contact,
     footerText: raw.footerText,
+  };
+}
+
+function cloneHelp(source: HelpContent): HelpContent {
+  return {
+    intro: source.intro,
+    steps: source.steps.map((step) => ({ ...step })),
+    paymentMethods: source.paymentMethods.map((method) => ({ ...method })),
+    shippingNote: source.shippingNote,
+    faq: source.faq.map((item) => ({ ...item })),
+  };
+}
+
+function validateHelp(raw: unknown, source: string): HelpContent {
+  if (raw === undefined || raw === null) return cloneHelp(DEFAULT_HELP);
+  if (!isObject(raw)) fail('site', source, 'help must be an object');
+
+  const intro = nonEmptyString(raw.intro, 'site', source, 'help.intro');
+  const shippingNote = nonEmptyString(raw.shippingNote, 'site', source, 'help.shippingNote');
+
+  if (!Array.isArray(raw.steps) || raw.steps.length === 0) {
+    fail('site', source, 'help.steps must be a non-empty array');
+  }
+  const steps = raw.steps.map((entry, index) => {
+    if (!isObject(entry)) fail('site', source, `help.steps[${index}] must be an object`);
+    return {
+      title: nonEmptyString(entry.title, 'site', source, `help.steps[${index}].title`),
+      body: nonEmptyString(entry.body, 'site', source, `help.steps[${index}].body`),
+    };
+  });
+
+  if (!Array.isArray(raw.paymentMethods) || raw.paymentMethods.length === 0) {
+    fail('site', source, 'help.paymentMethods must be a non-empty array');
+  }
+  const paymentMethods = raw.paymentMethods.map((entry, index) => {
+    if (!isObject(entry)) fail('site', source, `help.paymentMethods[${index}] must be an object`);
+    return {
+      label: nonEmptyString(entry.label, 'site', source, `help.paymentMethods[${index}].label`),
+      note: nonEmptyString(entry.note, 'site', source, `help.paymentMethods[${index}].note`),
+    };
+  });
+
+  if (!Array.isArray(raw.faq) || raw.faq.length === 0) {
+    fail('site', source, 'help.faq must be a non-empty array');
+  }
+  const faq = raw.faq.map((entry, index) => {
+    if (!isObject(entry)) fail('site', source, `help.faq[${index}] must be an object`);
+    return {
+      question: nonEmptyString(entry.question, 'site', source, `help.faq[${index}].question`),
+      answer: nonEmptyString(entry.answer, 'site', source, `help.faq[${index}].answer`),
+    };
+  });
+
+  return { intro, steps, paymentMethods, shippingNote, faq };
+}
+
+export function validateArticle(raw: unknown, source: string): Guide {
+  if (!isObject(raw)) fail('article', source, 'entry must be an object');
+  const slug = nonEmptyString(raw.slug, 'article', source, 'slug');
+  const title = nonEmptyString(raw.title, 'article', source, 'title');
+  const excerpt = nonEmptyString(raw.excerpt, 'article', source, 'excerpt');
+  const publishedAt = isoDate(raw.publishedAt, 'article', source, 'publishedAt', true)!;
+  const updatedAt = isoDate(raw.updatedAt, 'article', source, 'updatedAt', false);
+
+  let category: Guide['category'];
+  if (raw.category !== undefined && raw.category !== null && raw.category !== '') {
+    if (!isCategorySlug(raw.category)) {
+      fail('article', source, `category must be one of part, accessories, decal, figure (got ${JSON.stringify(raw.category)})`);
+    }
+    category = raw.category;
+  }
+
+  if (!Array.isArray(raw.body) || raw.body.length === 0) {
+    fail('article', source, 'body must be a non-empty array of Portable Text blocks');
+  }
+  raw.body.forEach((block, index) => {
+    if (!isObject(block) || typeof block._type !== 'string') {
+      fail('article', source, `body[${index}] must be a Portable Text block object`);
+    }
+  });
+  const body = raw.body as PortableTextBlock[];
+
+  let cover: ProductImage | undefined;
+  if (raw.cover !== undefined && raw.cover !== null) {
+    if (!isObject(raw.cover)) fail('article', source, 'cover must be an object or null');
+    const src = nonEmptyString(raw.cover.src, 'article', source, 'cover.src');
+    const alt = nonEmptyString(raw.cover.alt, 'article', source, 'cover.alt');
+    cover = { src, alt };
+    const width = optionalDim(raw.cover.width, 'article', source, 'cover.width');
+    const height = optionalDim(raw.cover.height, 'article', source, 'cover.height');
+    if (width !== undefined) cover.width = width;
+    if (height !== undefined) cover.height = height;
+  }
+
+  let seoTitle: string | null = null;
+  if (raw.seoTitle !== undefined && raw.seoTitle !== null) {
+    if (typeof raw.seoTitle !== 'string') fail('article', source, 'seoTitle must be a string or null');
+    const trimmed = raw.seoTitle.trim();
+    seoTitle = trimmed.length > 0 ? trimmed : null;
+  }
+
+  let seoDescription: string | null = null;
+  if (raw.seoDescription !== undefined && raw.seoDescription !== null) {
+    if (typeof raw.seoDescription !== 'string') fail('article', source, 'seoDescription must be a string or null');
+    const trimmed = raw.seoDescription.trim();
+    seoDescription = trimmed.length > 0 ? trimmed : null;
+  }
+
+  let keywords: string[] | undefined;
+  if (raw.keywords !== undefined && raw.keywords !== null) {
+    if (!Array.isArray(raw.keywords)) fail('article', source, 'keywords must be an array of strings');
+    const cleaned: string[] = [];
+    raw.keywords.forEach((entry, index) => {
+      if (typeof entry !== 'string' || entry.trim().length === 0) {
+        fail('article', source, `keywords[${index}] must be a non-empty string`);
+      }
+      cleaned.push(entry.trim());
+    });
+    if (cleaned.length > 0) keywords = cleaned;
+  }
+
+  return {
+    slug,
+    title,
+    excerpt,
+    publishedAt,
+    ...(updatedAt ? { updatedAt } : {}),
+    ...(category ? { category } : {}),
+    ...(cover ? { cover } : {}),
+    body,
+    ...(seoTitle ? { seoTitle } : {}),
+    ...(seoDescription ? { seoDescription } : {}),
+    ...(keywords ? { keywords } : {}),
+  };
+}
+
+export function validateBuild(raw: unknown, source: string): Build {
+  if (!isObject(raw)) fail('build', source, 'entry must be an object');
+  const title = nonEmptyString(raw.title, 'build', source, 'title');
+  const builderName = nonEmptyString(raw.builderName, 'build', source, 'builderName');
+  const caption = nonEmptyString(raw.caption, 'build', source, 'caption');
+  const publishedAt = isoDate(raw.publishedAt, 'build', source, 'publishedAt', true)!;
+  const instagramUrl = optionalHttpUrl(raw.instagramUrl, 'build', source, 'instagramUrl');
+  const images = validateImageArray(raw.images, 'build', source, 'images', 1);
+  const id = typeof raw.id === 'string' && raw.id.trim().length > 0 ? raw.id.trim() : undefined;
+
+  return {
+    ...(id ? { id } : {}),
+    title,
+    builderName,
+    caption,
+    images,
+    publishedAt,
+    ...(instagramUrl ? { instagramUrl } : {}),
   };
 }

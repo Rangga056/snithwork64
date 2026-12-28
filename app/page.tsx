@@ -7,7 +7,7 @@ import { Navbar } from '@/components/Navbar';
 import { PageBackdrop } from '@/components/PageBackdrop';
 import { ProductGrid } from '@/components/ProductGrid';
 import { Reveal } from '@/components/Reveal';
-import { Snowfall } from '@/components/Snowfall';
+import { catalogPayload, DEFAULT_CATALOG_QUERY } from '@/lib/catalog';
 import { getProducts, getSiteSettings } from '@/lib/content';
 import { INDEXABLE_ROBOTS, siteBaseUrl } from '@/lib/seo';
 
@@ -48,6 +48,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const baseUrl = siteBaseUrl();
+const SERVER_CATALOG = process.env.NEXT_PUBLIC_CATALOG_SERVER_SEARCH === 'true';
 
 export default async function HomePage() {
   const [site, products] = await Promise.all([getSiteSettings(), getProducts()]);
@@ -127,7 +128,6 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
       />
       <PageBackdrop />
-      <Snowfall />
       <a href="#main" className="skip-link">
         Skip to content
       </a>
@@ -164,7 +164,14 @@ export default async function HomePage() {
             </Reveal>
 
             <div className="mt-8">
-              <ProductGrid products={products} />
+              {SERVER_CATALOG ? (
+                <ProductGrid
+                  serverMode
+                  initial={catalogPayload(products, DEFAULT_CATALOG_QUERY)}
+                />
+              ) : (
+                <ProductGrid products={products} />
+              )}
             </div>
           </div>
         </section>
