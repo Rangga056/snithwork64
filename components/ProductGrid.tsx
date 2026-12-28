@@ -33,6 +33,7 @@ import type { Product } from '@/lib/types';
 import { ChevronDownIcon } from './icons';
 import { ProductCard } from './ProductCard';
 import { Reveal } from './Reveal';
+import { WheelLoader } from './WheelLoader';
 
 const FILTERS: { slug: CatalogCategory; label: string }[] = [
   { slug: 'all', label: 'All' },
@@ -247,9 +248,15 @@ export function ProductGrid({
           </p>
 
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <p className="text-xs text-steel sm:text-sm" aria-live="polite">
-              {rangeText}
-              {serverMode && loading ? ' · Loading…' : ''}
+            <p className="flex items-center gap-1.5 text-xs text-steel sm:text-sm" aria-live="polite">
+              <span>{rangeText}</span>
+              {serverMode && loading && (
+                <span className="inline-flex items-center gap-1.5">
+                  <span aria-hidden="true">·</span>
+                  <span>Loading</span>
+                  <WheelLoader size={20} className="shrink-0 text-bone" />
+                </span>
+              )}
             </p>
             {hasActiveFilters && (
               <button type="button" onClick={resetFilters} className={BUTTON_CLASS}>

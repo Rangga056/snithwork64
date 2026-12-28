@@ -72,6 +72,7 @@ IDR is the base price and displays with the `IDR` prefix (`IDR 149.000`). On pro
 - **Catalog and product interactions**: product cards swap to their second photo on hover/focus (desktop), catalog cards stagger in after a filter/sort/page change, and the product panel (tags, status, price plate, spec strip, CTA) enters on one `createTimeline` sequence in `components/ProductPanelMotion.tsx`.
 - **Scroll-driven reveals**: description paragraphs and spec rows use native CSS `animation-timeline: view()` inside `@supports` (no JS; static where unsupported).
 - **Product page extras**: the full-size gallery modal opens/closes with a scale/fade animation and supports 2× zoom (Zoom/Fit button or double-click) with pointer drag to pan; a copy-link button shows "Copied"/"Copy failed"; on mobile a sticky WhatsApp order bar slides up once the main CTA scrolls out of view.
+- **Wheel loader** (`components/WheelLoader.tsx`): line-drawn SVG wheel using anime.js `svg.createDrawable()` for the stroke draw-in and a slow looped rotation of the spoked rim. Used in the server-catalog loading indicator and `app/loading.tsx`; reduced motion shows the complete static wheel.
 - All of the above are disabled under `prefers-reduced-motion: reduce`; the final text and prices render without JavaScript.
 
 ## Sanity CMS
