@@ -38,6 +38,7 @@ Product fields:
 | `status` | `coming_soon`, `ready`, `preorder`, or `sold`. |
 | `images` | Array of `{ src, alt, width?, height? }`, two or more for the gallery. First is the card cover. |
 | `description` | Array of paragraphs. |
+| `specs` | Optional array of `{ label, value }` pairs, shown as a spec table on the product page and sent as JSON-LD `additionalProperty`. |
 | `recommended` | Boolean. Flagged items feed the "Recommended for you" strip. |
 | `waMessage` | Optional custom WhatsApp text that overrides the automatic message. |
 | `createdAt` | Optional ISO date. Sanity fills this from the document's `_createdAt`; used by Newest added and Recently updated. |
@@ -49,6 +50,7 @@ The home catalog shows 9 products per page (3 columns by 3 rows from `md` up, 2 
 
 - `category`: `part`, `accessories`, `decal`, or `figure` (omit for all). Shown as the Parts index rail.
 - `status`: `ready`, `preorder`, `coming_soon`, or `sold` (omit for all availability).
+- `q`: free-text search (case- and accent-insensitive, every word must match somewhere). Searches name, slug, category, scale, keywords, description, and specs. Example: `/?q=foil+decal&category=decal#products`. Typing updates the URL with `replaceState` so browser history is not flooded.
 - Price range filter (`minPrice` / `maxPrice` in `lib/catalog.ts`) is **hidden from the catalog UI for now**: the Min/Max inputs are not rendered, and those URL params are ignored on load (products without a price are not excluded). The underlying filter and its unit tests stay in place for re-enabling later.
 - `sort`: `newest` (default; newest added, Sanity `_createdAt`), `updated` (recently updated, Sanity `_updatedAt`, then `_createdAt`), `recommended` (flagged products first), `name-asc`, `name-desc`, `price-asc`, or `price-desc`. Price sorts keep products without a price at the end.
 - `page`: page number, for example `/?status=ready&sort=price-asc&page=2#products`.
@@ -92,7 +94,7 @@ Changes are saved as drafts first. Click **Publish** (bottom right of the docume
 #### Add a product
 
 1. Go to **Content → Products** and click **Create new**.
-2. Fill **Name**. Click **Generate** on **Slug** to build the URL from the name, for example `part-01`. The page URL becomes `/products/<slug>`. Edit the slug before publishing if you want a different URL.
+2. Fill **Name**. Click **Generate** on **Slug** to build the URL from the name, for example `part-01`. The page URL becomes `/products/<slug>`. Edit the slug before publishing if you want a different URL. Slugs must be unique: if you duplicate a product with **Duplicate**, click **Generate** on the copy's slug to clear the duplicate-slug error.
 3. Choose **Category**: `Part`, `Accessories`, `Decal`, or `Figure`.
 4. Choose **Status**:
    - `Coming soon`: price is optional; the card shows "Price to be announced"; the button is "Notify me when available".
@@ -106,9 +108,10 @@ Changes are saved as drafts first. Click **Publish** (bottom right of the docume
    - Add one or more photos. At least one is required.
    - The **first photo** is the card cover and main gallery image. Photos 2 and onward appear as gallery thumbnails. Drag the photo items to reorder them; drag the first one to the top to change the cover.
 8. Under **Description paragraphs**, click **Add item** once per paragraph. Keep each paragraph short.
-9. Turn on **Recommended** if the product should be prioritised in the "Recommended for you" strip on product pages.
-10. **Custom WhatsApp message** is optional. If filled, it replaces the automatic order message for this product. Leave it empty for the default message.
-11. Click **Publish**. After the rebuild, the product appears in the catalog grid, category filters, and its own `/products/<slug>` page.
+9. Under **Specifications (optional)**, click **Add item** for each spec row and fill **Label** and **Value**, for example `Material` / `Resin`, `Compatibility` / `1:64 diecast`. Rows appear in order as a spec table on the product page and in JSON-LD `additionalProperty`. Leave empty for no table.
+10. Turn on **Recommended** if the product should be prioritised in the "Recommended for you" strip on product pages.
+11. **Custom WhatsApp message** is optional. If filled, it replaces the automatic order message for this product. Leave it empty for the default message.
+12. Click **Publish**. After the rebuild, the product appears in the catalog grid, category filters, and its own `/products/<slug>` page.
 
 #### Edit a product
 

@@ -1,4 +1,4 @@
-import type { HeroSlide, NavItem, Product, ProductImage, ProductStatus, SiteCopy, SiteSeo, SiteSettings, ThemePalette } from './types.ts';
+import type { HeroSlide, NavItem, Product, ProductImage, ProductSpec, ProductStatus, SiteCopy, SiteSeo, SiteSettings, ThemePalette } from './types.ts';
 import { PRODUCT_STATUSES } from './types.ts';
 import { isCategorySlug } from './categories.ts';
 import { DEFAULT_THEME, THEME_KEYS, isHexColor } from './theme.ts';
@@ -136,6 +136,19 @@ export function validateProduct(raw: unknown, source: string): Product {
     seoDescription = trimmed.length > 0 ? trimmed : null;
   }
 
+  let specs: ProductSpec[] | undefined;
+  if (raw.specs !== undefined && raw.specs !== null) {
+    if (!Array.isArray(raw.specs)) fail('product', source, 'specs must be an array');
+    const cleaned: ProductSpec[] = [];
+    raw.specs.forEach((entry, index) => {
+      if (!isObject(entry)) fail('product', source, `specs[${index}] must be an object`);
+      const label = nonEmptyString(entry.label, 'product', source, `specs[${index}].label`);
+      const value = nonEmptyString(entry.value, 'product', source, `specs[${index}].value`);
+      cleaned.push({ label, value });
+    });
+    if (cleaned.length > 0) specs = cleaned;
+  }
+
   let keywords: string[] | undefined;
   if (raw.keywords !== undefined && raw.keywords !== null) {
     if (!Array.isArray(raw.keywords)) fail('product', source, 'keywords must be an array of strings');
@@ -165,6 +178,7 @@ export function validateProduct(raw: unknown, source: string): Product {
     ...(seoTitle ? { seoTitle } : {}),
     ...(seoDescription ? { seoDescription } : {}),
     ...(keywords && keywords.length > 0 ? { keywords } : {}),
+    ...(specs ? { specs } : {}),
   };
 }
 

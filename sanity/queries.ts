@@ -15,6 +15,7 @@ export const PRODUCTS_QUERY = `*[_type == "product" && defined(slug.current)] | 
     "height": image.asset->metadata.dimensions.height
   },
   description,
+  specs[]{label,value},
   recommended,
   waMessage,
   seoTitle,

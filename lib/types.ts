@@ -17,6 +17,11 @@ export interface ProductImage {
   height?: number;
 }
 
+export interface ProductSpec {
+  label: string;
+  value: string;
+}
+
 export interface Product {
   slug: string;
   name: string;
@@ -26,6 +31,8 @@ export interface Product {
   status: ProductStatus;
   images: ProductImage[];
   description: string[];
+  /** Optional key–value specs edited in Sanity Studio. */
+  specs?: ProductSpec[];
   recommended: boolean;
   waMessage: string | null;
   /** ISO timestamp; Sanity maps this from the document's _createdAt. */

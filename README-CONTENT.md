@@ -6,7 +6,7 @@ The site reads content from Sanity when `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEX
 
 1. Open the Studio at `/studio`.
 2. Edit **Site Settings** to change the hero headline, subheadline, hero slides, marquee texts, footer text, and the secondary USD currency toggle. Brand, nav, and contact links stay in `content/site.json`.
-3. Edit or create **Product** documents: name, slug, category, status, price in IDR, scale, description lines, recommended flag, optional custom WhatsApp message, and any number of photos.
+3. Edit or create **Product** documents: name, slug, category, status, price in IDR, scale, description lines, optional specifications (label/value rows), recommended flag, optional custom WhatsApp message, and any number of photos. Slugs must be unique; duplicating a product requires generating a new slug for the copy.
 4. Publish. Vercel rebuilds on publish (or redeploy manually). While zero products are published in Sanity, the 12 local placeholder products stay visible.
 
 ## Option B: JSON files in this repo
@@ -34,6 +34,10 @@ Each product is one file in `content/products/`, for example `part-01.json`:
     { "src": "/products/part-01-2.jpg", "alt": "Part 01 side", "width": 1200, "height": 900 }
   ],
   "description": ["First paragraph.", "Second paragraph."],
+  "specs": [
+    { "label": "Material", "value": "Resin" },
+    { "label": "Compatibility", "value": "1:64 diecast" }
+  ],
   "recommended": false,
   "waMessage": null
 }
@@ -47,6 +51,8 @@ Rules (enforced by `lib/validate.ts`, the build fails with the file name and fie
 - `priceIdr`: whole rupiah number, for example `149000` (never `"Rp 149.000"`). Must be positive for `ready`, `preorder`, `sold`. May be `null` only for `coming_soon`.
 - `images`: at least 1 entry, each with `src` and `alt`. First image is the cover. USD is calculated automatically from the live IDR to USD rate; nothing to enter.
 - `description`: array of non-empty lines. May be `[]`.
+- `specs`: optional array of `{ "label": "...", "value": "..." }` objects, both non-empty strings. Shown as a spec table on the product page and added to JSON-LD `additionalProperty`. Omit or use `[]` for none.
+- Seeded/placeholder products are searchable via `?q=` (see README catalog params).
 - `recommended`: `true` puts the product first in the Recommended list on other product pages.
 - `waMessage`: optional custom WhatsApp text for the Order button; `null` uses the default by status.
 

@@ -20,7 +20,22 @@ export const product = defineType({
       title: 'Slug',
       type: 'slug',
       options: { source: 'name', maxLength: 96 },
-      validation: (Rule) => Rule.required(),
+      validation: (Rule) =>
+        Rule.required().custom(async (value, context) => {
+          const slug = typeof value?.current === 'string' ? value.current.trim() : '';
+          if (!slug) return true;
+          const id = String(context.document?._id ?? '').replace(/^drafts\./, '');
+          try {
+            const client = context.getClient({ apiVersion: '2025-01-01' });
+            const count = await client.fetch<number>(
+              `count(*[_type == "product" && slug.current == $slug && !(_id in [$id, "drafts." + $id])])`,
+              { slug, id },
+            );
+            return count === 0 ? true : 'This slug is already used by another product. Click Generate to make a new one.';
+          } catch {
+            return true;
+          }
+        }),
     }),
     defineField({
       name: 'category',
@@ -119,6 +134,38 @@ export const product = defineType({
       title: 'Description paragraphs',
       type: 'array',
       of: [defineArrayMember({ type: 'string', title: 'Paragraph', components: { input: ValueInput } })],
+    }),
+    defineField({
+      name: 'specs',
+      title: 'Specifications (optional)',
+      type: 'array',
+      description:
+        'Key–value rows shown as a spec table on the product page and sent to Google as structured data. Examples: Material — Resin; Compatibility — 1:64 diecast; Contents — 2 sheets. Leave empty for no spec table.',
+      of: [
+        defineArrayMember({
+          title: 'Specification',
+          type: 'object',
+          fields: [
+            defineField({
+              name: 'label',
+              title: 'Label',
+              type: 'string',
+              components: { input: ValueInput },
+              validation: (Rule) => Rule.required(),
+            }),
+            defineField({
+              name: 'value',
+              title: 'Value',
+              type: 'string',
+              components: { input: ValueInput },
+              validation: (Rule) => Rule.required(),
+            }),
+          ],
+          preview: {
+            select: { title: 'label', subtitle: 'value' },
+          },
+        }),
+      ],
     }),
     defineField({
       name: 'recommended',

@@ -147,6 +147,15 @@ export default async function ProductPage({ params }: PageProps) {
           )
         : [`${baseUrl}/brand/og-card.png`],
     ...(product.createdAt ? { releaseDate: product.createdAt } : {}),
+    ...(product.specs && product.specs.length > 0
+      ? {
+          additionalProperty: product.specs.map((spec) => ({
+            '@type': 'PropertyValue',
+            name: spec.label,
+            value: spec.value,
+          })),
+        }
+      : {}),
     ...(product.priceIdr != null
       ? {
           offers: {
@@ -334,6 +343,31 @@ export default async function ProductPage({ params }: PageProps) {
                     <p key={index}>{paragraph}</p>
                   ))}
                 </div>
+              )}
+
+              {product.specs && product.specs.length > 0 && (
+                <section aria-labelledby="product-specs" className="mt-7">
+                  <h2
+                    id="product-specs"
+                    className="flex items-center gap-2.5 font-display text-xs font-bold uppercase tracking-[0.18em] text-steel"
+                  >
+                    <span aria-hidden="true" className="slash-mark" />
+                    Specifications
+                  </h2>
+                  <dl className="mt-3 border-t border-white/10">
+                    {product.specs.map((spec, index) => (
+                      <div
+                        key={`${spec.label}-${index}`}
+                        className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-x-4 border-b border-white/10 py-2.5"
+                      >
+                        <dt className="font-display text-[11px] font-bold uppercase tracking-[0.16em] text-steel">
+                          {spec.label}
+                        </dt>
+                        <dd className="break-words text-sm font-medium text-bone">{spec.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
               )}
 
               <div className="mt-8">

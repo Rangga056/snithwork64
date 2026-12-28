@@ -173,6 +173,21 @@ test('validateProduct: price required unless coming_soon, category must be one o
   assert.throws(() => validateProduct({ ...base, description: 'nope' }, 'test'), /description/);
   // Error names the source.
   assert.throws(() => validateProduct({ ...base, category: 'shoes' }, 'content/products/x.json'), /content\/products\/x\.json/);
+
+  const withSpecs = validateProduct(
+    { ...base, specs: [{ label: ' Material ', value: ' Resin ' }, { label: 'Scale', value: '1:64' }] },
+    'test',
+  );
+  assert.deepEqual(withSpecs.specs, [
+    { label: 'Material', value: 'Resin' },
+    { label: 'Scale', value: '1:64' },
+  ]);
+  assert.equal('specs' in validateProduct({ ...base, specs: [] }, 'test'), false);
+  assert.equal('specs' in validateProduct(base, 'test'), false);
+  assert.throws(() => validateProduct({ ...base, specs: 'nope' }, 'test'), /specs/);
+  assert.throws(() => validateProduct({ ...base, specs: ['nope'] }, 'test'), /specs\[0\]/);
+  assert.throws(() => validateProduct({ ...base, specs: [{ label: ' ', value: 'Resin' }] }, 'test'), /specs\[0\]\.label/);
+  assert.throws(() => validateProduct({ ...base, specs: [{ label: 'Material', value: '' }] }, 'test'), /specs\[0\]\.value/);
 });
 
 test('local content files pass validation', () => {
@@ -263,23 +278,24 @@ test('catalog: filter, sort, paginate, and URL params', () => {
       category: 'part',
     }),
   );
-  const first = getCatalogPage(many, { category: 'all', status: 'all', minPrice: null, maxPrice: null, sort: 'name-asc', page: 1 }, 4);
+  const first = getCatalogPage(many, { category: 'all', status: 'all', q: '', minPrice: null, maxPrice: null, sort: 'name-asc', page: 1 }, 4);
   assert.equal(first.totalPages, 3);
   assert.equal(first.totalItems, 10);
   assert.deepEqual(first.items.map((p) => p.slug), ['p-1', 'p-2', 'p-3', 'p-4']);
   assert.equal(first.startIndex, 0);
   assert.equal(first.endIndex, 4);
 
-  const clamped = getCatalogPage(many, { category: 'all', status: 'all', minPrice: null, maxPrice: null, sort: 'name-asc', page: 99 }, 4);
+  const clamped = getCatalogPage(many, { category: 'all', status: 'all', q: '', minPrice: null, maxPrice: null, sort: 'name-asc', page: 99 }, 4);
   assert.equal(clamped.page, 3);
   assert.deepEqual(clamped.items.map((p) => p.slug), ['p-9', 'p-10']);
 
-  const empty = getCatalogPage([], { category: 'all', status: 'all', minPrice: null, maxPrice: null, sort: 'newest', page: 3 }, 4);
+  const empty = getCatalogPage([], { category: 'all', status: 'all', q: '', minPrice: null, maxPrice: null, sort: 'newest', page: 3 }, 4);
   assert.deepEqual(empty, { items: [], page: 1, totalPages: 1, totalItems: 0, startIndex: 0, endIndex: 0 });
 
   assert.deepEqual(parseCatalogQuery('?category=figure&sort=price-desc&page=3'), {
     category: 'figure',
     status: 'all',
+    q: '',
     minPrice: null,
     maxPrice: null,
     sort: 'price-desc',
@@ -288,14 +304,15 @@ test('catalog: filter, sort, paginate, and URL params', () => {
   assert.deepEqual(parseCatalogQuery('?category=nope&sort=x&page=-2'), {
     category: 'all',
     status: 'all',
+    q: '',
     minPrice: null,
     maxPrice: null,
     sort: 'newest',
     page: 1,
   });
-  assert.equal(catalogQueryString({ category: 'all', status: 'all', minPrice: null, maxPrice: null, sort: 'newest', page: 1 }), '');
+  assert.equal(catalogQueryString({ category: 'all', status: 'all', q: '', minPrice: null, maxPrice: null, sort: 'newest', page: 1 }), '');
   assert.equal(
-    catalogQueryString({ category: 'part', status: 'all', minPrice: null, maxPrice: null, sort: 'price-asc', page: 2 }),
+    catalogQueryString({ category: 'part', status: 'all', q: '', minPrice: null, maxPrice: null, sort: 'price-asc', page: 2 }),
     'category=part&sort=price-asc&page=2',
   );
 

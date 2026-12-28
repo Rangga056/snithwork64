@@ -1,7 +1,8 @@
-import { isCategorySlug } from './categories.ts';
+import { CATEGORY_BY_SLUG, isCategorySlug } from './categories.ts';
 import type { CategorySlug, Product, ProductStatus } from './types.ts';
 
 export const CATALOG_PAGE_SIZE = 9;
+export const CATALOG_SEARCH_MAX_LENGTH = 80;
 
 export type CatalogCategory = CategorySlug | 'all';
 export type CatalogSort =
@@ -37,6 +38,8 @@ export const CATALOG_STATUS_FILTERS: { value: CatalogStatusFilter; label: string
 export interface CatalogQuery {
   category: CatalogCategory;
   status: CatalogStatusFilter;
+  /** Trimmed search text; empty string means no search. */
+  q: string;
   /** Inclusive lower bound in IDR; null means no lower bound. */
   minPrice: number | null;
   /** Inclusive upper bound in IDR; null means no upper bound. */
@@ -75,6 +78,40 @@ export function normalizePriceRange(
   return { minPrice, maxPrice };
 }
 
+export function normalizeSearchText(value: string): string {
+  return value
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function normalizeSearchQuery(raw: string | null): string {
+  if (!raw) return '';
+  return normalizeSearchText(raw).slice(0, CATALOG_SEARCH_MAX_LENGTH).trim();
+}
+
+/** Every search term must appear somewhere in the product's searchable text. */
+export function matchesSearch(product: Product, search: string): boolean {
+  const normalized = normalizeSearchText(search);
+  if (!normalized) return true;
+  const category = CATEGORY_BY_SLUG[product.category];
+  const haystack = normalizeSearchText(
+    [
+      product.name,
+      product.slug,
+      category?.label ?? '',
+      category?.plural ?? '',
+      product.scale ?? '',
+      ...(product.keywords ?? []),
+      ...product.description,
+      ...(product.specs ?? []).flatMap((spec) => [spec.label, spec.value]),
+    ].join(' '),
+  );
+  return normalized.split(' ').every((term) => haystack.includes(term));
+}
+
 function parsePriceBound(raw: string | null): number | null {
   if (raw == null || !/^\d+$/.test(raw)) return null;
   const value = Number(raw);
@@ -95,6 +132,7 @@ export function parseCatalogQuery(search: string): CatalogQuery {
   return {
     category: isCategorySlug(rawCategory) ? rawCategory : 'all',
     status: isCatalogStatusFilter(rawStatus) ? rawStatus : 'all',
+    q: normalizeSearchQuery(params.get('q')),
     minPrice: range.minPrice,
     maxPrice: range.maxPrice,
     sort: isCatalogSort(rawSort) ? rawSort : DEFAULT_CATALOG_SORT,
@@ -107,6 +145,8 @@ export function catalogQueryString(query: CatalogQuery): string {
   const params = new URLSearchParams();
   if (query.category !== 'all') params.set('category', query.category);
   if (query.status !== 'all') params.set('status', query.status);
+  const q = normalizeSearchQuery(query.q);
+  if (q) params.set('q', q);
   if (query.minPrice != null) params.set('minPrice', String(query.minPrice));
   if (query.maxPrice != null) params.set('maxPrice', String(query.maxPrice));
   if (query.sort !== DEFAULT_CATALOG_SORT) params.set('sort', query.sort);
@@ -120,6 +160,7 @@ export function filterProducts(
   status: CatalogStatusFilter = 'all',
   minPrice: number | null = null,
   maxPrice: number | null = null,
+  search = '',
 ): Product[] {
   const range = normalizePriceRange(minPrice, maxPrice);
   const hasRange = range.minPrice != null || range.maxPrice != null;
@@ -127,6 +168,7 @@ export function filterProducts(
     (product) =>
       (category === 'all' || product.category === category) &&
       (status === 'all' || product.status === status) &&
+      matchesSearch(product, search) &&
       (!hasRange ||
         (product.priceIdr != null &&
           (range.minPrice == null || product.priceIdr >= range.minPrice) &&
@@ -200,7 +242,7 @@ export function getCatalogPage(
   pageSize = CATALOG_PAGE_SIZE,
 ): CatalogPage {
   const sorted = sortProducts(
-    filterProducts(products, query.category, query.status, query.minPrice, query.maxPrice),
+    filterProducts(products, query.category, query.status, query.minPrice, query.maxPrice, query.q),
     query.sort,
   );
   const totalItems = sorted.length;

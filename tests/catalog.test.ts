@@ -10,7 +10,9 @@ import {
   getPageItems,
   isCatalogSort,
   isCatalogStatusFilter,
+  matchesSearch,
   normalizePriceRange,
+  normalizeSearchText,
   parseCatalogQuery,
   sortProducts,
   type CatalogQuery,
@@ -32,6 +34,7 @@ function product(overrides: Partial<Product> & Pick<Product, 'slug' | 'name' | '
 const query = (overrides: Partial<CatalogQuery> = {}): CatalogQuery => ({
   category: 'all',
   status: 'all',
+  q: '',
   minPrice: null,
   maxPrice: null,
   sort: 'newest',
@@ -46,6 +49,7 @@ test('parseCatalogQuery: reads all params and round-trips through catalogQuerySt
   assert.deepEqual(parsed, {
     category: 'figure',
     status: 'preorder',
+    q: '',
     minPrice: 100000,
     maxPrice: 250000,
     sort: 'recommended',
@@ -106,6 +110,90 @@ test('catalogQueryString: omits defaults and empty query', () => {
   assert.equal(catalogQueryString(query({ minPrice: 100000, maxPrice: 250000 })), 'minPrice=100000&maxPrice=250000');
   assert.equal(catalogQueryString(query({ sort: 'name-desc' })), 'sort=name-desc');
   assert.equal(catalogQueryString(query({ category: 'part', page: 2 })), 'category=part&page=2');
+  assert.equal(catalogQueryString(query({ q: '  Foil   decal ' })), 'q=foil+decal');
+});
+
+test('parseCatalogQuery: q is normalized, capped, and round-trips', () => {
+  assert.equal(parseCatalogQuery('?q=').q, '');
+  assert.equal(parseCatalogQuery('?q=%20%20').q, '');
+  assert.equal(parseCatalogQuery('?q=%20Foil%20%20%20Decal%20').q, 'foil decal');
+  assert.equal(parseCatalogQuery('?q=Caf%C3%A9').q, 'cafe');
+  const long = 'a'.repeat(120);
+  assert.equal(parseCatalogQuery(`?q=${long}`).q.length, 80);
+  const parsed = parseCatalogQuery('?q=foil+decal&sort=name-asc');
+  assert.equal(parsed.q, 'foil decal');
+  assert.equal(catalogQueryString(parsed), 'q=foil+decal&sort=name-asc');
+  assert.deepEqual(parseCatalogQuery(`?${catalogQueryString(parsed)}`), parsed);
+  assert.equal(normalizeSearchText('  Café   RÉSUMÉ '), 'cafe resume');
+});
+
+test('matchesSearch and filterProducts: search terms match name, description, keywords, scale, specs, category', () => {
+  const items = [
+    product({
+      slug: 'decal-foil',
+      name: 'Foil Decal Sheet',
+      category: 'decal',
+      keywords: ['waterslide', 'chrome'],
+      description: ['Mirror finish for headlights.'],
+      specs: [{ label: 'Material', value: 'Waterslide film' }],
+      scale: null,
+    }),
+    product({
+      slug: 'part-wheel',
+      name: 'Wheel Set',
+      category: 'part',
+      status: 'preorder',
+      description: ['Fits Café racer builds.'],
+      specs: [{ label: 'Material', value: 'Resin' }],
+      scale: '1:24',
+    }),
+    product({ slug: 'figure-01', name: 'Figure 01', category: 'figure', keywords: [], description: [] }),
+  ];
+
+  assert.ok(matchesSearch(items[0], ''));
+  assert.ok(matchesSearch(items[0], 'foil decal'));
+  assert.ok(matchesSearch(items[0], 'CHROME'));
+  assert.ok(matchesSearch(items[0], 'headlights'));
+  assert.ok(matchesSearch(items[0], 'waterslide'));
+  assert.ok(matchesSearch(items[0], 'material film'));
+  assert.ok(matchesSearch(items[0], 'decals'));
+  assert.ok(!matchesSearch(items[0], 'foil resin'));
+  assert.ok(matchesSearch(items[1], 'cafe'));
+  assert.ok(matchesSearch(items[1], '1:24'));
+  assert.deepEqual(filterProducts(items, 'all', 'all', null, null, 'RESIN').map((p) => p.slug), ['part-wheel']);
+  assert.deepEqual(filterProducts(items, 'all', 'all', null, null, 'decal foil').map((p) => p.slug), ['decal-foil']);
+  assert.deepEqual(filterProducts(items, 'part', 'ready', null, null, 'wheel'), []);
+  assert.deepEqual(filterProducts(items, 'part', 'preorder', null, null, 'wheel').map((p) => p.slug), ['part-wheel']);
+});
+
+test('getCatalogPage: search filters before paginating and clamps the page', () => {
+  const items = Array.from({ length: 11 }, (_, index) =>
+    product({
+      slug: `decal-${index + 1}`,
+      name: `Decal ${String(index + 1).padStart(2, '0')}`,
+      category: 'decal',
+    }),
+  );
+  items.push(product({ slug: 'part-01', name: 'Part 01', category: 'part' }));
+
+  const first = getCatalogPage(items, query({ q: 'decal' }));
+  assert.equal(first.totalItems, 11);
+  assert.equal(first.totalPages, 2);
+  assert.equal(first.items.length, 9);
+
+  const second = getCatalogPage(items, query({ q: 'decal', page: 2 }));
+  assert.equal(second.page, 2);
+  assert.equal(second.items.length, 2);
+  assert.ok(second.items.every((item) => item.category === 'decal'));
+
+  const clamped = getCatalogPage(items, query({ q: 'decal', page: 99 }));
+  assert.equal(clamped.page, 2);
+
+  const none = getCatalogPage(items, query({ q: 'no-such-thing' }));
+  assert.equal(none.totalItems, 0);
+  assert.equal(none.totalPages, 1);
+  assert.equal(none.page, 1);
+  assert.deepEqual(none.items, []);
 });
 
 test('filter guards and option arrays', () => {

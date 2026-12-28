@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
+  CATALOG_SEARCH_MAX_LENGTH,
   CATALOG_SORTS,
   CATALOG_STATUS_FILTERS,
   DEFAULT_CATALOG_SORT,
@@ -10,6 +11,7 @@ import {
   getPageItems,
   isCatalogSort,
   isCatalogStatusFilter,
+  normalizeSearchQuery,
   parseCatalogQuery,
   type CatalogCategory,
   type CatalogQuery,
@@ -28,6 +30,7 @@ const FILTERS: { slug: CatalogCategory; label: string }[] = [
 const DEFAULT_QUERY: CatalogQuery = {
   category: 'all',
   status: 'all',
+  q: '',
   minPrice: null,
   maxPrice: null,
   sort: DEFAULT_CATALOG_SORT,
@@ -36,6 +39,8 @@ const DEFAULT_QUERY: CatalogQuery = {
 
 const CONTROL_CLASS =
   'h-11 min-h-11 w-full appearance-none border border-white/15 bg-carbon-2 pl-3 pr-10 font-body text-sm font-medium text-bone transition-colors hover:border-white/40 focus-visible:border-signal sm:w-auto';
+const SEARCH_CLASS =
+  'h-11 min-h-11 w-full border border-white/15 bg-carbon-2 px-3 font-body text-sm font-medium text-bone transition-colors placeholder:text-steel/70 hover:border-white/40 focus-visible:border-signal';
 const LABEL_CLASS = 'font-display text-xs font-bold uppercase tracking-[0.16em] text-steel';
 const BUTTON_CLASS =
   'inline-flex min-h-11 shrink-0 items-center justify-center border border-white/15 bg-carbon-2 px-4 font-display text-sm font-bold uppercase tracking-[0.12em] text-bone transition-colors hover:border-signal hover:text-signal focus-visible:border-signal';
@@ -111,10 +116,11 @@ export function ProductGrid({ products }: { products: Product[] }) {
 
   const page = useMemo(() => getCatalogPage(products, query), [products, query]);
 
-  const update = (patch: Partial<CatalogQuery>, scrollToGrid = false) => {
+  const update = (patch: Partial<CatalogQuery>, scrollToGrid = false, replace = false) => {
     const candidate: CatalogQuery = {
       category: patch.category ?? query.category,
       status: patch.status ?? query.status,
+      q: patch.q ?? query.q,
       minPrice: null,
       maxPrice: null,
       sort: patch.sort ?? query.sort,
@@ -125,7 +131,9 @@ export function ProductGrid({ products }: { products: Product[] }) {
 
     setQuery(next);
     const search = catalogQueryString(next);
-    window.history.pushState(null, '', `${window.location.pathname}${search ? `?${search}` : ''}#products`);
+    const url = `${window.location.pathname}${search ? `?${search}` : ''}#products`;
+    if (replace) window.history.replaceState(null, '', url);
+    else window.history.pushState(null, '', url);
 
     if (scrollToGrid) {
       const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -164,7 +172,10 @@ export function ProductGrid({ products }: { products: Product[] }) {
 
   const allComingSoon = products.every((product) => product.status === 'coming_soon');
   const hasActiveFilters =
-    query.category !== 'all' || query.status !== 'all' || query.sort !== DEFAULT_CATALOG_SORT;
+    query.category !== 'all' ||
+    query.status !== 'all' ||
+    query.q.trim() !== '' ||
+    query.sort !== DEFAULT_CATALOG_SORT;
   const rangeText =
     page.totalItems === 0
       ? 'Showing 0 of 0 products'
@@ -192,6 +203,24 @@ export function ProductGrid({ products }: { products: Product[] }) {
         </div>
 
         <div className="grid grid-cols-2 gap-x-3 gap-y-2 sm:flex sm:flex-wrap sm:items-end sm:gap-x-4">
+          <div className="col-span-2 flex min-w-0 flex-col gap-1 sm:col-span-1 sm:min-w-[15rem] sm:flex-1">
+            <label htmlFor="catalog-search" className={LABEL_CLASS}>
+              Search
+            </label>
+            <input
+              id="catalog-search"
+              type="search"
+              value={query.q}
+              maxLength={CATALOG_SEARCH_MAX_LENGTH}
+              onChange={(event) => {
+                const q = normalizeSearchQuery(event.target.value);
+                if (q !== query.q) update({ q, page: 1 }, false, true);
+              }}
+              placeholder="Name, keyword, scale"
+              className={SEARCH_CLASS}
+            />
+          </div>
+
           <div className="flex min-w-0 flex-col gap-1">
             <label htmlFor="catalog-status" className={LABEL_CLASS}>
               Availability
@@ -310,7 +339,14 @@ export function ProductGrid({ products }: { products: Product[] }) {
               </button>
             }
           >
-            <p>Nothing matches the current filters. Clear them to see the full catalog.</p>
+            {query.q ? (
+              <p>
+                No products match &ldquo;{query.q}&rdquo;. Clear the search or reset the filters to
+                see the full catalog.
+              </p>
+            ) : (
+              <p>Nothing matches the current filters. Clear them to see the full catalog.</p>
+            )}
           </LedgerNote>
         </div>
       ) : (
