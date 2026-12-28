@@ -427,7 +427,7 @@ test('local content: articles and site help pass validation', () => {
   const site = JSON.parse(readFileSync(path.join(root, 'content', 'site.json'), 'utf8'));
   const help = validateSite(site, 'content/site.json').help;
   assert.equal(help.steps.length, 4);
-  assert.equal(help.faq.length, 6);
+  assert.equal(help.faq.length, 7);
 
   const dir = path.join(root, 'content', 'articles');
   const files = readdirSync(dir).filter((f) => f.endsWith('.json'));

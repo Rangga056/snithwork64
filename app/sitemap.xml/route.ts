@@ -1,5 +1,5 @@
 import { CATEGORIES } from '@/lib/categories';
-import { getArticles, getBuilds, getProducts } from '@/lib/content';
+import { getArticles, getProducts } from '@/lib/content';
 import { siteBaseUrl } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
@@ -57,11 +57,7 @@ function urlEntry(options: {
 }
 
 export async function GET() {
-  const [products, articles, builds] = await Promise.all([
-    getProducts(),
-    getArticles(),
-    getBuilds(),
-  ]);
+  const [products, articles] = await Promise.all([getProducts(), getArticles()]);
   const now = new Date();
   const nowIso = now.toISOString();
   const entries: string[] = [];
@@ -132,18 +128,6 @@ export async function GET() {
       lastmod: nowIso,
       changefreq: 'monthly',
       priority: '0.6',
-    }),
-  );
-
-  entries.push(
-    urlEntry({
-      loc: `${baseUrl}/built`,
-      lastmod: toIso(builds[0]?.publishedAt, now),
-      changefreq: 'weekly',
-      priority: '0.6',
-      images: builds[0]?.images[0]
-        ? [{ loc: absoluteUrl(builds[0].images[0].src), title: builds[0].title }]
-        : undefined,
     }),
   );
 

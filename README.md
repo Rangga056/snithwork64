@@ -206,13 +206,13 @@ Schemas: `sanity/schemaTypes/{product,article,build,siteSettings}.ts`. Queries: 
 ## Content pages and navigation
 
 - `/how-to-order`: ordering steps, payment methods, shipping note, and FAQ (native `<details>`) from **Site settings → How to order & FAQ** (or `content/site.json` `help`), with `FAQPage` + `BreadcrumbList` JSON-LD. Linked from the nav and near the product WhatsApp buttons.
-- `/built`: "Built with Snithwork64" gallery from Sanity **Builds** documents (title, builder, optional Instagram URL, caption, one or more photos with alt text). No fake entries: until builds exist the page shows an empty state with a CTA to submit photos.
+- `/built` is **disabled for now** (route removed, link removed from the nav, not in the sitemap). The Sanity **Builds** schema and `getBuilds()` helper remain so the gallery can be re-enabled later; the page code is in git history.
 - `/parts`, `/accessories`, `/decals`, `/figures`: static category landing pages with their own metadata, intro, `CollectionPage`/`ItemList`/`BreadcrumbList` JSON-LD, and product grid. Product breadcrumbs and the footer link here.
 - `/guides` and `/guides/<slug>`: guides from Sanity **Guides** documents (or local `content/articles/*.json` fallback), rendered from Portable Text with `Article`/`BreadcrumbList` JSON-LD.
 - Product pages can show optional **Shopee URL**, **Tokopedia URL**, and **TikTok Shop URL** buttons ("Also on") when set in Studio. The **Share** button uses the Web Share API on supported devices and falls back to copying the link.
 - **Seasonal** toggles in **Site settings → Seasonal** (`snow`, `christmasLogo`) switch the snowfall overlay and Christmas logo on or off without a code change. Defaults live in `content/site.json`.
 - Navigation labels/links live in `content/site.json` `nav` (not in Sanity).
-- Sitemap (`/sitemap.xml`) includes the home page, four category landings, products with images, guides index and guide pages, `/how-to-order`, and `/built`.
+- Sitemap (`/sitemap.xml`) includes the home page, four category landings, products with images, guides index and guide pages, and `/how-to-order`.
 
 ## Draft preview (Sanity Presentation)
 
