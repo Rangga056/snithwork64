@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity';
+import { ArticleSlugInput } from '../components/PreviewSlugInput';
 import { ValueInput } from '../components/ValueInput';
 
 export const article = defineType({
@@ -17,6 +18,7 @@ export const article = defineType({
       name: 'slug',
       title: 'Slug',
       type: 'slug',
+      components: { input: ArticleSlugInput },
       options: { source: 'title', maxLength: 96 },
       validation: (Rule) =>
         Rule.required().custom(async (value, context) => {

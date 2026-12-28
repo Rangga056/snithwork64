@@ -20,7 +20,8 @@ import { INDEXABLE_ROBOTS, siteBaseUrl } from '@/lib/seo';
 import { STATUS_DETAIL, STATUS_LABEL } from '@/lib/status';
 import { askMessage, productMessage, waLink } from '@/lib/whatsapp';
 
-export const dynamicParams = false;
+// Allow draft previews and newly published slugs to render without a rebuild.
+export const dynamicParams = true;
 
 type PageProps = { params: Promise<{ slug: string }> };
 

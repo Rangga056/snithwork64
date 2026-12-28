@@ -1,4 +1,5 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
+import { ProductSlugInput } from '../components/PreviewSlugInput';
 import { ValueInput, NumberValueInput } from '../components/ValueInput';
 
 const PRICED_STATUSES = ['ready', 'preorder', 'sold'];
@@ -19,6 +20,7 @@ export const product = defineType({
       name: 'slug',
       title: 'Slug',
       type: 'slug',
+      components: { input: ProductSlugInput },
       options: { source: 'name', maxLength: 96 },
       validation: (Rule) =>
         Rule.required().custom(async (value, context) => {

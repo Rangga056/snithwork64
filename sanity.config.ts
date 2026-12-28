@@ -2,6 +2,7 @@ import { presentationTool } from 'sanity/presentation';
 import { visionTool } from '@sanity/vision';
 import { defineConfig } from 'sanity';
 import { structureTool } from 'sanity/structure';
+import { PreviewInPresentationAction } from './sanity/components/PreviewInPresentationAction';
 import { sanityEnv } from './sanity/env';
 import { schemaTypes } from './sanity/schemaTypes';
 import { structure } from './sanity/structure';
@@ -84,4 +85,10 @@ export default defineConfig({
     visionTool(),
   ],
   schema: { types: schemaTypes },
+  document: {
+    actions: (previous, { schemaType }) =>
+      schemaType === 'product' || schemaType === 'article'
+        ? [...previous, PreviewInPresentationAction]
+        : previous,
+  },
 });

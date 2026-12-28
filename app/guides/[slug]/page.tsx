@@ -11,7 +11,8 @@ import { waLink } from '@/lib/whatsapp';
 
 type PageProps = { params: Promise<{ slug: string }> };
 
-export const dynamicParams = false;
+// Allow draft previews and newly published slugs to render without a rebuild.
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
   const articles = await getArticles();
