@@ -39,7 +39,7 @@ function NavigateOnSlugChange({
       } catch {
         // Presentation tool is not active in this pane.
       }
-    }, 700);
+    }, 1500);
     return () => window.clearTimeout(timer);
   }, [basePath, slug, currentPreview, navigate]);
 

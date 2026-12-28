@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { CheckIcon, LinkIcon, ShareIcon } from './icons';
+import { CheckIcon, LinkIcon } from './icons';
 
 type ShareState = 'idle' | 'copied' | 'error';
 
@@ -73,8 +73,6 @@ export function ShareButton({ title }: { title: string }) {
     <button type="button" onClick={share} className="btn btn-line w-full sm:w-auto">
       {state === 'copied' ? (
         <CheckIcon width={16} height={16} />
-      ) : typeof navigator !== 'undefined' && typeof navigator.share === 'function' ? (
-        <ShareIcon width={16} height={16} />
       ) : (
         <LinkIcon width={16} height={16} />
       )}
